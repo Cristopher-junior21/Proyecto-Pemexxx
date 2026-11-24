@@ -1,20 +1,26 @@
 """Controlador del panel: componentes editables en ui/main.ui."""
-from datetime import date
+from datetime import date, timedelta
+import re
 from pathlib import Path
 import mysql.connector
-from PySide6.QtCore import QFile,QObject,Qt,QTimer,QEvent
+from PySide6.QtCore import (QFile, QObject, Qt, QTimer, QEvent, QSize, QPoint,
+                             QPropertyAnimation, QAbstractAnimation)
 from PySide6.QtUiTools import QUiLoader
-from PySide6.QtWidgets import QAbstractItemView,QHeaderView,QMessageBox,QTableWidgetItem,QLineEdit
+from PySide6.QtWidgets import (QAbstractItemView, QHeaderView, QMessageBox,
+                              QTableWidgetItem, QLineEdit, QLabel, QComboBox,
+                              QListView, QStyleFactory, QStyledItemDelegate,
+                              QGraphicsDropShadowEffect)
 from database import conexion as db
 from logica.reglas import tiene_permiso
 from logica.identidad_visual import aplicar_marca
+from PySide6.QtGui import QPixmap, QColor, QPalette, QIcon
 from logica.trabajadores import TrabajadoresMixin
 from logica.cursos import CursosMixin
 from logica.inscripciones import InscripcionesMixin
 from logica.cedulas import CedulasMixin
 from logica.reportes import ReportesMixin
 from logica.usuarios import UsuariosMixin
-from logica.tablas_ui import instalar_ajustador, reajustar_tabla
+from logica.tablas_ui import instalar_ajustador, reajustar_tabla, CONFIGURACION
 
 BASE_DIR=Path(__file__).resolve().parent.parent
 PAGINAS=(
@@ -26,6 +32,58 @@ PAGINAS=(
  ('Reportes','Reportes','Filtros, visualizaciones y exportación'),
  ('Usuarios','Usuarios','Administración de cuentas y respaldos'),
 )
+
+
+
+
+class _ElementoDesplegable(QStyledItemDelegate):
+    """Altura uniforme y legible para cada opcion de las listas desplegables."""
+
+    def sizeHint(self, opcion, indice):
+        tamano = super().sizeHint(opcion, indice)
+        tamano.setHeight(max(34, tamano.height()))
+        return tamano
+
+class _ReboteTarjeta(QObject):
+    """Rebote breve al entrar y sombra elevada mientras el cursor siga encima.
+
+    No cambia el layout ni los datos. Termina siempre en la posición original.
+    """
+    def __init__(self, tarjeta, sombra):
+        super().__init__(tarjeta)
+        self.tarjeta = tarjeta
+        self.sombra = sombra
+        self.activa = False
+        self.animacion = None
+        tarjeta.installEventFilter(self)
+        for hijo in tarjeta.findChildren(QLabel):
+            hijo.installEventFilter(self)
+
+    def eventFilter(self, objeto, evento):
+        if evento.type() == QEvent.Enter and not self.activa:
+            self.activa = True
+            self._rebotar()
+            self.sombra.setBlurRadius(29)
+            self.sombra.setOffset(0, 12)
+        elif evento.type() == QEvent.Leave and objeto is self.tarjeta:
+            self.activa = False
+            self.sombra.setBlurRadius(21)
+            self.sombra.setOffset(0, 7)
+        return False
+
+    def _rebotar(self):
+        if self.animacion is not None and self.animacion.state() == QAbstractAnimation.Running:
+            return
+        base = self.tarjeta.pos()
+        animacion = QPropertyAnimation(self.tarjeta, b'pos', self.tarjeta)
+        animacion.setDuration(430)
+        animacion.setStartValue(base)
+        animacion.setKeyValueAt(0.24, base + QPoint(0, -7))
+        animacion.setKeyValueAt(0.51, base + QPoint(0, 3))
+        animacion.setKeyValueAt(0.75, base + QPoint(0, -2))
+        animacion.setEndValue(base)
+        self.animacion = animacion
+        animacion.start()
 
 
 class ProtegerCierrePrincipal(QObject):
@@ -56,15 +114,19 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         if self.ui is None:raise RuntimeError('No se pudo cargar ui/main.ui')
         self.ui.setStyleSheet((BASE_DIR/'ui'/'style.qss').read_text(encoding='utf-8'))
         aplicar_marca(self.ui, 'principal')
+        self._configurar_marca_inicio()
         self.trabajador_id=None;self.curso_id=None
         self._firmas={}
         self._ultima_pagina=0
         self._ultimo_anio_real=self.anio
+        self._salir_para_login=False
         self._preparar_tablas()
         self._preparar_anios()
         self._configurar_eventos()
         self._preparar_navegacion()
         self._safe(self.preparar_reportes)
+        self._configurar_desplegables()
+        self._aplicar_sombras_panel()
         self._aplicar_permisos()
         if self.usuario['rol']=='ADMIN':self.cargar_roles()
         self._guardar_firma_formulario('usuario')
@@ -77,6 +139,130 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         self._temporizador.start()
         self._proteccion_cierre=ProtegerCierrePrincipal(self)
         self.ui.installEventFilter(self._proteccion_cierre)
+
+
+
+    def _configurar_desplegables(self):
+        """Evita desplegables blancos o con texto invisible en Windows.
+
+        La vista QListView y el estilo Fusion evitan que Windows dibuje una
+        lista nativa sin respetar los colores de Qt Style Sheets. Esto es
+        solo presentacion: no cambia opciones ni señales de los modulos.
+        """
+        self._estilo_listas = QStyleFactory.create('Fusion')
+        if self._estilo_listas is not None:
+            self._estilo_listas.setParent(self.ui)
+        self._delegados_listas = []
+        for combo in self.ui.findChildren(QComboBox):
+            combo.setMaxVisibleItems(7)
+            if self._estilo_listas is not None:
+                combo.setStyle(self._estilo_listas)
+            lista = QListView(combo)
+            lista.setObjectName('vistaLista_' + combo.objectName())
+            lista.setUniformItemSizes(True)
+            lista.setVerticalScrollMode(QAbstractItemView.ScrollPerItem)
+            lista.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+            combo.setView(lista)
+            delegado = _ElementoDesplegable(lista)
+            lista.setItemDelegate(delegado)
+            self._delegados_listas.append(delegado)
+            pal = lista.palette()
+            for grupo in (QPalette.Active, QPalette.Inactive):
+                pal.setColor(grupo, QPalette.Base, QColor('#FFFFFF'))
+                pal.setColor(grupo, QPalette.Text, QColor('#163E38'))
+                pal.setColor(grupo, QPalette.Highlight, QColor('#DCEAE1'))
+                pal.setColor(grupo, QPalette.HighlightedText, QColor('#0E4A45'))
+            lista.setPalette(pal)
+            lista.viewport().setPalette(pal)
+            lista.setStyleSheet('''
+                QListView {
+                    background-color: #FFFFFF;
+                    color: #163E38;
+                    border: 1px solid #B7CDC0;
+                    outline: 0;
+                }
+                QListView::item {
+                    color: #163E38;
+                    background-color: #FFFFFF;
+                    padding: 6px 9px;
+                }
+                QListView::item:selected, QListView::item:hover {
+                    background-color: #DCEAE1;
+                    color: #0E4A45;
+                }
+            ''')
+
+    def _aplicar_sombras_panel(self):
+        """Sombra suave hacia abajo en las tres tarjetas del Inicio."""
+        for nombre in ('cardCursos', 'cardInscripciones', 'cardBajas'):
+            tarjeta = self._w(nombre)
+            sombra = QGraphicsDropShadowEffect(tarjeta)
+            sombra.setBlurRadius(21)
+            sombra.setColor(QColor(0, 44, 39, 69))
+            sombra.setOffset(0, 7)
+            tarjeta.setGraphicsEffect(sombra)
+            # Mantener referencia Python para que Qt no destruya el filtro al salir.
+            if not hasattr(self, '_animaciones_tarjetas'):
+                self._animaciones_tarjetas = []
+            self._animaciones_tarjetas.append(_ReboteTarjeta(tarjeta, sombra))
+
+    def _configurar_marca_inicio(self):
+        """Muestra el perfil real de la sesión; no inventa fichas."""
+        logo = QPixmap(str(BASE_DIR / 'assets' / 'pemex-menu-contraste.png'))
+        if not logo.isNull():
+            et = self._w('brandInitial')
+            et.setAlignment(Qt.AlignCenter)
+            et.setPixmap(logo.scaled(178, 102, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        # Figura original del usuario, con el cuerpo recortado al borde inferior del banner.
+        figura = QPixmap(str(BASE_DIR / 'assets' / 'persona_capacitacion_banner.png'))
+        if not figura.isNull():
+            ilustracion = self._w('lblIlustracionTrabajador')
+            ilustracion.setAlignment(Qt.AlignRight | Qt.AlignBottom)
+            ilustracion.setPixmap(figura)
+            ilustracion.setFixedSize(240, 182)
+        # Acción de salida fijada al pie de la barra lateral, con icono propio.
+        salir = self._w('btnCerrarSesion')
+        icono = QIcon(str(BASE_DIR / 'assets' / 'icono_cerrar_sesion.png'))
+        if not icono.isNull():
+            salir.setIcon(icono)
+            salir.setIconSize(QSize(22, 22))
+        salir.setLayoutDirection(Qt.RightToLeft)  # icono al lado derecho
+        salir.setToolTip('Cerrar la sesión y volver al inicio de sesión')
+        avatar = QPixmap(str(BASE_DIR / 'assets' / 'avatar_usuario.png'))
+        if not avatar.isNull():
+            et = self._w('lblAvatarUsuario')
+            et.setAlignment(Qt.AlignCenter)
+            et.setPixmap(avatar.scaled(80, 80, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        ficha = self.usuario.get('ficha_usuario')
+        login = str(self.usuario.get('nombre_usuario') or '')
+        if not ficha and re.fullmatch(r'F-\d{5}', login):
+            ficha = login
+        if not ficha:
+            # Compatible con versiones de la BD que todavía no tienen ficha_usuario.
+            cols = db.fetchall("""SELECT COLUMN_NAME FROM information_schema.COLUMNS
+                 WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='usuarios'
+                   AND COLUMN_NAME='ficha_usuario'""")
+            if cols:
+                datos = db.fetchall('SELECT ficha_usuario FROM usuarios WHERE id=%s',
+                                    (self.usuario['id'],))
+                if datos:
+                    ficha = datos[0]['ficha_usuario']
+        roles = {'ADMIN': 'Administrador', 'CAPTURA': 'Capturista',
+                 'CONSULTA': 'Consulta'}
+        rol = roles.get(self.usuario['rol'], self.usuario['rol'])
+        self._w('lblUsuarioSesion').setText(f'{rol} · {ficha or "Ficha pendiente"}')
+
+    def _cerrar_sesion(self):
+        """Solicita el cierre; main.py vuelve a mostrar el diálogo de acceso."""
+        if QMessageBox.question(self.ui, 'Cerrar sesión',
+                '¿Deseas cerrar la sesión actual?',
+                QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+            return
+        self._salir_para_login = True
+        self.ui.close()
+        # El filtro de cierre puede rechazar la operación por cambios sin guardar.
+        if self.ui.isVisible():
+            self._salir_para_login = False
 
     def _w(self,nombre):
         w=self.ui.findChild(QObject,nombre)
@@ -208,8 +394,8 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         self._tabla('tablaReportes',['ID','Clave','Evento','Tipo','Modalidad','Clasificación',
                     'Inicio','Estado','Inscritos'])
         self._tabla('tablaUsuarios',['ID','Nombre','Usuario','Rol','Estado'])
-        self._tabla('tablaProximosCursos',['Evento','Fecha','Tipo','Modalidad'],oculta_id=False)
-        # El ajuste proporcional también se aplica a próximos eventos.
+        CONFIGURACION['tablaProximosCursos']={0:(12,100),1:(36,240),2:(18,130),3:(18,130),4:(16,120)}
+        self._tabla('tablaProximosCursos',['ID','Nombre del evento','Fecha de inicio','Fecha término','Modalidad'],oculta_id=False)
 
     def _cargar_tabla(self,nombre,filas,oculta_id=True):
         t=self._w(nombre);t.blockSignals(True)
@@ -232,19 +418,34 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
     def _preparar_anios(self):
         rows=db.fetchall('SELECT DISTINCT YEAR(fecha_inicio) AS anio FROM cursos ORDER BY anio')
         actual=date.today().year
-        anios=sorted(set(list(range(actual-10,actual+1))+
-            [int(r['anio']) for r in rows if r['anio'] and int(r['anio'])<=actual]))
-        for n in ('cmbAnioActivo','cmbReporteAnio'):
-            cb=self._w(n)
+        anios=sorted(set(range(actual-10,actual+1)) |
+            {int(r['anio']) for r in rows if r['anio'] and int(r['anio'])<=actual})
+        for nombre in ('cmbAnioActivo','cmbAnioInicio','cmbReporteAnio'):
+            cb=self._w(nombre)
             cb.blockSignals(True)
             try:
-                actual=cb.currentData()
                 cb.clear()
-                for yr in anios:cb.addItem(str(yr),yr)
-                vigente=actual if actual in anios else self.anio
-                cb.setCurrentIndex(cb.findData(vigente))
-            finally:cb.blockSignals(False)
-        self._w('cmbAnioActivo').currentIndexChanged.connect(self._cambio_anio)
+                for yr in anios: cb.addItem(str(yr),yr)
+                cb.setCurrentIndex(cb.findData(self.anio))
+            finally: cb.blockSignals(False)
+        if not getattr(self,'_anios_conectados',False):
+            self._w('cmbAnioActivo').currentIndexChanged.connect(self._cambio_anio)
+            self._w('cmbAnioInicio').currentIndexChanged.connect(self._cambio_anio_inicio)
+            self._anios_conectados=True
+
+    def _cambio_anio_inicio(self,_=None):
+        seleccionado=self._w('cmbAnioInicio').currentData()
+        if seleccionado is None: return
+        cb=self._w('cmbAnioActivo')
+        i=cb.findData(seleccionado)
+        if i>=0: cb.setCurrentIndex(i)
+        self._sincronizar_selector_inicio()
+
+    def _sincronizar_selector_inicio(self):
+        cb=self._w('cmbAnioInicio')
+        cb.blockSignals(True)
+        try:cb.setCurrentIndex(cb.findData(self.anio))
+        finally:cb.blockSignals(False)
 
     def _cambio_anio(self,_=None):
         selected=self._w('cmbAnioActivo').currentData()
@@ -261,30 +462,29 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         self.anio=selected
         self.ui.setWindowTitle(f'Sistema de Capacitación Cangrejera — {self.anio}')
         self._w('lblTituloAnio').setText(f'Sistema de Capacitación Cangrejera — {self.anio}')
-        self._w('heroTitle').setText(f'Eventos de capacitación · {self.anio}')
         self._w('cmbReporteAnio').setCurrentIndex(max(0,self._w('cmbReporteAnio').findData(self.anio)))
         self.nuevo_curso(preguntar=False)
         self._w('lblEncabezado').setText(f'{PAGINAS[self._w("tabsPrincipal").currentIndex()][1]} · {self.anio}')
+        self._sincronizar_selector_inicio()
         self._safe(self.actualizar_todo)
 
     def _preparar_navegacion(self):
         tab=self._w('tabsPrincipal');tab.tabBar().hide()
         self.ui.statusBar().hide()
-        self._w('lblContadores').hide()
         # El nombre del módulo ya aparece en el encabezado común.
         for titulo in ('titleTrabajadores','titleCursos','titleInscripciones',
                        'titleCedulas','titleReportes','titleUsuarios'):
             self._w(titulo).hide()
-        self._w('lblFechaHoy').setText(date.today().strftime('%d/%m/%Y'))
+        self._actualizar_fecha_actual()
         for i,(nombre,_,_) in enumerate(PAGINAS):
             boton=self._w('btnNav'+nombre)
             boton.setProperty('nav',True)
             boton.style().unpolish(boton);boton.style().polish(boton)
             boton.clicked.connect(lambda checked=False,j=i:tab.setCurrentIndex(j))
         tab.currentChanged.connect(self._pagina_cambiada)
-        self._w('btnAccesoTrabajador').clicked.connect(lambda:tab.setCurrentIndex(1))
-        self._w('btnAccesoCurso').clicked.connect(lambda:tab.setCurrentIndex(2))
         self._w('btnRefrescarPanel').clicked.connect(lambda:self._safe(self.actualizar_todo))
+        self._w('btnRefrescarPanelHome').clicked.connect(lambda:self._safe(self._refrescar_panel_inicio))
+        self._w('btnCerrarSesion').clicked.connect(self._cerrar_sesion)
         self._w('lblTituloAnio').setText(f'Sistema de Capacitación Cangrejera — {self.anio}')
         self.ui.setWindowTitle(f'Sistema de Capacitación Cangrejera — {self.anio}')
 
@@ -298,6 +498,10 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         self._ultima_pagina=indice
         for i,(name,_,_) in enumerate(PAGINAS):
             self._w('btnNav'+name).setChecked(i==indice)
+        # El dashboard tiene encabezado propio; otros módulos conservan su diseño actual.
+        self._w('topBar').setVisible(indice!=0)
+        for n in ('lblAnioActivo','cmbAnioActivo','lblTituloAnio'):
+            self._w(n).setVisible(indice!=0)
         self._w('lblEncabezado').setText(f'{PAGINAS[indice][1]} · {self.anio}')
         self._w('lblSubEncabezado').setText(PAGINAS[indice][2])
         self._safe(self.actualizar_todo)
@@ -358,17 +562,37 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
                      'fechaCursoInicio','fechaCursoFin','horaCursoInicio','horaCursoFin'):
             self._w(name).setReadOnly(True) if hasattr(self._w(name),'setReadOnly') and not edita else None
             if not edita:self._w(name).setEnabled(False)
-        self._w('btnAccesoTrabajador').setEnabled(edita)
-        self._w('btnAccesoCurso').setEnabled(edita)
         if not admin and self._w('tabsPrincipal').currentIndex()==6:
             self._w('tabsPrincipal').setCurrentIndex(0)
 
+    def _actualizar_fecha_actual(self):
+        # Fecha local de Windows; ambas etiquetas muestran siempre el mismo día.
+        fecha = date.today().strftime('%d/%m/%Y')
+        self._w('lblFechaHoy').setText(fecha)
+        self._w('lblFechaHome').setText(fecha)
+
+    def _refrescar_panel_inicio(self):
+        # Botón "Actualizar" de Inicio: refresca solo los indicadores y
+        # la lista semanal, sin reconstruir los formularios de captura.
+        db.test_connection()
+        self._sincronizar_estados()
+        self._actualizar_fecha_actual()
+        self.cargar_resumen()
+        self.cargar_proximos_cursos()
+        self._w('lblEstado').setText('Base de datos conectada')
+
     def _actualizacion_periodica(self):
-        actual=date.today().year
-        if actual!=self._ultimo_anio_real:
-            self._ultimo_anio_real=actual
-            self._preparar_anios()
-        self.actualizar_todo()
+        # El temporizador actualiza ambas fechas, incluso con Inicio oculto.
+        self._actualizar_fecha_actual()
+        actual = date.today().year
+        if actual != self._ultimo_anio_real:
+            self._ultimo_anio_real = actual
+            self._preparar_anios()  # El nuevo año solo aparece cuando comience.
+        # Mantener los estados automáticos sin reiniciar formularios abiertos.
+        self._sincronizar_estados()
+        if self._w('tabsPrincipal').currentIndex() == 0:
+            self.cargar_resumen()
+            self.cargar_proximos_cursos()
 
     def actualizar_todo(self):
         db.test_connection()
@@ -381,21 +605,38 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         if self.usuario['rol']=='ADMIN':self.cargar_usuarios()
 
     def cargar_resumen(self):
+        # Indicadores del año seleccionado, sin incluir eventos cancelados.
         r=db.fetchall('''SELECT
-          (SELECT COUNT(*) FROM trabajadores WHERE activo=1) AS trabajadores,
-          (SELECT COUNT(*) FROM cursos WHERE estado<>'CANCELADO' AND YEAR(fecha_inicio)=%s) AS eventos,
+          (SELECT COUNT(*) FROM cursos WHERE estado='PROGRAMADO'
+             AND YEAR(fecha_inicio)=%s) AS eventos,
           (SELECT COUNT(*) FROM inscripciones i JOIN cursos c ON c.id=i.curso_id
-           WHERE i.estado='INSCRITO' AND YEAR(c.fecha_inicio)=%s) AS inscritos''',(self.anio,self.anio))[0]
-        for n,v in [('valorTrabajadores',r['trabajadores']),('valorCursos',r['eventos']),
-                    ('valorInscripciones',r['inscritos'])]:self._w(n).setText(str(v))
+             WHERE i.estado='INSCRITO' AND YEAR(c.fecha_inicio)=%s) AS inscritos,
+          (SELECT COUNT(*) FROM inscripciones i JOIN cursos c ON c.id=i.curso_id
+             WHERE i.estado='BAJA' AND YEAR(c.fecha_inicio)=%s) AS bajas''',
+             (self.anio,self.anio,self.anio))[0]
+        for nombre,cantidad in [('valorCursos',r['eventos']),
+                                ('valorInscripciones',r['inscritos']),
+                                ('valorBajas',r['bajas'])]:
+            self._w(nombre).setText(str(cantidad))
 
     def cargar_proximos_cursos(self):
-        rows=db.fetchall('''SELECT c.nombre,c.fecha_inicio,tc.nombre AS tipo,c.modalidad
-          FROM cursos c LEFT JOIN tipos_curso tc ON tc.id=c.tipo_curso_id
-          WHERE YEAR(c.fecha_inicio)=%s AND c.estado IN ('PROGRAMADO','EN_CURSO')
-            AND c.fecha_fin>=CURDATE() ORDER BY c.fecha_inicio ASC LIMIT 6''',(self.anio,))
-        self._cargar_tabla('tablaProximosCursos',[(r['nombre'],r['fecha_inicio'],r['tipo'] or '—',
-                     r['modalidad'] or '—') for r in rows],oculta_id=False)
-        self._w('subProximos').setText('Eventos programados' if rows else 'No hay eventos próximos para este año')
+        # Solo eventos programados cuyo inicio cae dentro de la semana actual.
+        hoy=date.today()
+        lunes=hoy-timedelta(days=hoy.weekday())
+        domingo=lunes+timedelta(days=6)
+        rows=db.fetchall('''SELECT c.clave_evento,c.nombre,c.fecha_inicio,c.fecha_fin,c.modalidad
+          FROM cursos c
+          WHERE YEAR(c.fecha_inicio)=%s AND c.estado='PROGRAMADO'
+            AND c.fecha_inicio BETWEEN %s AND %s
+          ORDER BY c.fecha_inicio,c.hora_inicio,c.nombre LIMIT 30''',
+          (self.anio,lunes,domingo))
+        def fecha(f):
+            return f.strftime('%d/%m/%Y') if hasattr(f,'strftime') else str(f or '')
+        modalidad={'PRESENCIAL':'Presencial','EN_LINEA':'En línea'}
+        valores=[(r['clave_evento'] or 'Sin clave',r['nombre'],
+             fecha(r['fecha_inicio']),fecha(r['fecha_fin']),
+             modalidad.get(r['modalidad'],r['modalidad'] or '—')) for r in rows]
+        self._cargar_tabla('tablaProximosCursos',valores,oculta_id=False)
+        self._w('subProximos').setText('' if rows else 'No hay eventos programados para esta semana')
 
     def show(self):self.ui.show()

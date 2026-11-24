@@ -55,16 +55,16 @@
                 <number>17</number>
               </property>
               <property name="topMargin">
-                <number>27</number>
+                <number>16</number>
               </property>
               <property name="rightMargin">
                 <number>17</number>
               </property>
               <property name="bottomMargin">
-                <number>22</number>
+                <number>12</number>
               </property>
               <property name="spacing">
-                <number>6</number>
+                <number>4</number>
               </property>
               <item>
                 <widget class="QFrame" name="brandMark">
@@ -89,22 +89,10 @@
                         <property name="pixmap">
                           <pixmap>../assets/pemex-logo.png</pixmap>
                         </property>
-                        <property name="minimumSize">
-                          <size>
-                            <width>96</width>
-                            <height>96</height>
-                          </size>
-                        </property>
-                        <property name="maximumSize">
-                          <size>
-                            <width>96</width>
-                            <height>96</height>
-                          </size>
-                        </property>
                         <property name="alignment">
                           <set>Qt::AlignCenter</set>
                         </property>
-                      </widget>
+                      <property name="minimumSize"><size><width>178</width><height>100</height></size></property><property name="maximumSize"><size><width>185</width><height>110</height></size></property></widget>
                     </item>
                   </layout>
                 </widget>
@@ -114,14 +102,14 @@
                   <property name="text">
                     <string>CANGREJERA</string>
                   </property>
-                </widget>
+                <property name="visible"><bool>false</bool></property></widget>
               </item>
               <item>
                 <widget class="QLabel" name="brandSubtitle">
                   <property name="text">
                     <string>GESTIÓN DE CAPACITACIÓN</string>
                   </property>
-                </widget>
+                <property name="visible"><bool>false</bool></property></widget>
               </item>
               <item>
                 <spacer name="brandDivider">
@@ -131,19 +119,19 @@
                   <property name="sizeHint" stdset="0">
                     <size>
                       <width>20</width>
-                      <height>25</height>
+                      <height>8</height>
                     </size>
                   </property>
-                </spacer>
+                <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property></spacer>
               </item>
-              <item>
+              <item><widget class="QFrame" name="panelPerfilSesion"><layout class="QVBoxLayout" name="perfilSesionLayout"><property name="leftMargin"><number>6</number></property><property name="topMargin"><number>8</number></property><property name="rightMargin"><number>6</number></property><property name="bottomMargin"><number>6</number></property><property name="spacing"><number>5</number></property><item><widget class="QLabel" name="lblAvatarUsuario"/></item><item><widget class="QLabel" name="lblUsuarioSesion"><property name="text"><string>Cuenta activa</string></property></widget></item></layout></widget></item><item>
                 <widget class="QLabel" name="lblMenu">
                   <property name="text">
                     <string>MENÚ PRINCIPAL</string>
                   </property>
                 </widget>
               </item>
-              <item>
+              <item><widget class="QScrollArea" name="sidebarNavScroll"><property name="widgetResizable"><bool>true</bool></property><property name="frameShape"><enum>QFrame::NoFrame</enum></property><property name="horizontalScrollBarPolicy"><enum>Qt::ScrollBarAlwaysOff</enum></property><property name="verticalScrollBarPolicy"><enum>Qt::ScrollBarAsNeeded</enum></property><property name="minimumSize"><size><width>0</width><height>120</height></size></property><widget class="QWidget" name="sidebarNavContent"><layout class="QVBoxLayout" name="layoutNavScroll"><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property><property name="spacing"><number>4</number></property><item>
                 <widget class="QPushButton" name="btnNavInicio">
                   <property name="text">
                     <string>Inicio</string>
@@ -151,7 +139,7 @@
                   <property name="minimumSize">
                     <size>
                       <width>0</width>
-                      <height>43</height>
+                      <height>38</height>
                     </size>
                   </property>
                   <property name="checkable">
@@ -167,7 +155,7 @@
                   <property name="minimumSize">
                     <size>
                       <width>0</width>
-                      <height>43</height>
+                      <height>38</height>
                     </size>
                   </property>
                   <property name="checkable">
@@ -183,7 +171,7 @@
                   <property name="minimumSize">
                     <size>
                       <width>0</width>
-                      <height>43</height>
+                      <height>38</height>
                     </size>
                   </property>
                   <property name="checkable">
@@ -199,7 +187,7 @@
                   <property name="minimumSize">
                     <size>
                       <width>0</width>
-                      <height>43</height>
+                      <height>38</height>
                     </size>
                   </property>
                   <property name="checkable">
@@ -215,7 +203,7 @@
                   <property name="minimumSize">
                     <size>
                       <width>0</width>
-                      <height>43</height>
+                      <height>38</height>
                     </size>
                   </property>
                   <property name="checkable">
@@ -231,7 +219,7 @@
                   <property name="minimumSize">
                     <size>
                       <width>0</width>
-                      <height>43</height>
+                      <height>38</height>
                     </size>
                   </property>
                   <property name="checkable">
@@ -252,20 +240,7 @@
                   </property>
                 </widget>
               </item>
-              <item>
-                <spacer name="sidebarFill">
-                  <property name="orientation">
-                    <enum>Qt::Vertical</enum>
-                  </property>
-                  <property name="sizeHint" stdset="0">
-                    <size>
-                      <width>20</width>
-                      <height>60</height>
-                    </size>
-                  </property>
-                </spacer>
-              </item>
-              <item>
+              <item><spacer name="navContentFill"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Expanding</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>1</height></size></property></spacer></item></layout></widget></widget></item><item><widget class="QPushButton" name="btnCerrarSesion"><property name="text"><string>Cerrar sesión</string></property><property name="minimumSize"><size><width>0</width><height>43</height></size></property><property name="icon"><iconset><normaloff>../assets/icono_cerrar_sesion.png</normaloff><normalon>../assets/icono_cerrar_sesion.png</normalon></iconset></property></widget></item><item>
                 <widget class="QFrame" name="sidebarConnection">
                   <layout class="QVBoxLayout" name="estadoLayout">
                     <property name="leftMargin">
@@ -298,14 +273,14 @@
                       </widget>
                     </item>
                   </layout>
-                </widget>
+                <property name="visible"><bool>false</bool></property></widget>
               </item>
               <item>
                 <widget class="QLabel" name="sidebarFoot">
                   <property name="text">
                     <string>Complejo Cangrejera</string>
                   </property>
-                </widget>
+                <property name="visible"><bool>false</bool></property></widget>
               </item>
             </layout>
           </widget>
@@ -436,426 +411,7 @@
                     <attribute name="title">
                       <string>Inicio</string>
                     </attribute>
-                    <layout class="QVBoxLayout" name="layoutInicio">
-                      <property name="leftMargin">
-                        <number>0</number>
-                      </property>
-                      <property name="topMargin">
-                        <number>0</number>
-                      </property>
-                      <property name="rightMargin">
-                        <number>0</number>
-                      </property>
-                      <property name="bottomMargin">
-                        <number>0</number>
-                      </property>
-                      <property name="spacing">
-                        <number>16</number>
-                      </property>
-                      <item>
-                        <widget class="QFrame" name="heroPanel">
-                          <layout class="QHBoxLayout" name="heroLayout">
-                            <property name="leftMargin">
-                              <number>29</number>
-                            </property>
-                            <property name="topMargin">
-                              <number>23</number>
-                            </property>
-                            <property name="rightMargin">
-                              <number>26</number>
-                            </property>
-                            <property name="bottomMargin">
-                              <number>23</number>
-                            </property>
-                            <property name="spacing">
-                              <number>18</number>
-                            </property>
-                            <item>
-                              <layout class="QVBoxLayout" name="heroTextLayout">
-                                <property name="spacing">
-                                  <number>7</number>
-                                </property>
-                                <item>
-                                  <widget class="QLabel" name="heroEyebrow">
-                                    <property name="text">
-                                      <string>CENTRO DE CAPACITACIÓN</string>
-                                    </property>
-                                  </widget>
-                                </item>
-                                <item>
-                                  <widget class="QLabel" name="heroTitle">
-                                    <property name="text">
-                                      <string>Organización y seguimiento de eventos</string>
-                                    </property>
-                                    <property name="wordWrap">
-                                      <bool>true</bool>
-                                    </property>
-                                  </widget>
-                                </item>
-                                <item>
-                                  <widget class="QLabel" name="heroDescription">
-                                    <property name="text">
-                                      <string>Consulta los registros y administra las capacitaciones programadas.</string>
-                                    </property>
-                                    <property name="wordWrap">
-                                      <bool>true</bool>
-                                    </property>
-                                  </widget>
-                                </item>
-                              </layout>
-                            </item>
-                            <item>
-                              <spacer name="heroSpacer">
-                                <property name="orientation">
-                                  <enum>Qt::Horizontal</enum>
-                                </property>
-                                <property name="sizeHint" stdset="0">
-                                  <size>
-                                    <width>35</width>
-                                    <height>15</height>
-                                  </size>
-                                </property>
-                              </spacer>
-                            </item>
-                            <item>
-                              <widget class="QFrame" name="heroBadge">
-                                <property name="maximumSize">
-                                  <size>
-                                    <width>144</width>
-                                    <height>100</height>
-                                  </size>
-                                </property>
-                                <property name="minimumSize">
-                                  <size>
-                                    <width>136</width>
-                                    <height>90</height>
-                                  </size>
-                                </property>
-                                <layout class="QVBoxLayout" name="heroBadgeLayout">
-                                  <property name="leftMargin">
-                                    <number>6</number>
-                                  </property>
-                                  <property name="topMargin">
-                                    <number>7</number>
-                                  </property>
-                                  <property name="rightMargin">
-                                    <number>6</number>
-                                  </property>
-                                  <property name="bottomMargin">
-                                    <number>7</number>
-                                  </property>
-                                  <property name="spacing">
-                                    <number>1</number>
-                                  </property>
-                                  <item>
-                                    <widget class="QLabel" name="heroBadgeSymbol">
-                                      <property name="pixmap">
-                                        <pixmap>../assets/pemex-logo.png</pixmap>
-                                      </property>
-                                      <property name="alignment">
-                                        <set>Qt::AlignCenter</set>
-                                      </property>
-                                    </widget>
-                                  </item>
-                                  <item>
-                                    <widget class="QLabel" name="heroBadgeText">
-                                      <property name="text">
-                                        <string>CANGREJERA</string>
-                                      </property>
-                                      <property name="alignment">
-                                        <set>Qt::AlignCenter</set>
-                                      </property>
-                                    </widget>
-                                  </item>
-                                </layout>
-                              </widget>
-                            </item>
-                          </layout>
-                        </widget>
-                      </item>
-                      <item>
-                        <widget class="QLabel" name="kpiSectionTitle">
-                          <property name="text">
-                            <string>Resumen general</string>
-                          </property>
-                        </widget>
-                      </item>
-                      <item>
-                        <layout class="QHBoxLayout" name="metricRow">
-                          <property name="spacing">
-                            <number>14</number>
-                          </property>
-                          <item>
-                            <widget class="QFrame" name="cardTrabajadores">
-                              <layout class="QVBoxLayout" name="cardLayoutTrabajadores">
-                                <property name="leftMargin">
-                                  <number>18</number>
-                                </property>
-                                <property name="topMargin">
-                                  <number>17</number>
-                                </property>
-                                <property name="rightMargin">
-                                  <number>18</number>
-                                </property>
-                                <property name="bottomMargin">
-                                  <number>15</number>
-                                </property>
-                                <property name="spacing">
-                                  <number>5</number>
-                                </property>
-                                <item>
-                                  <widget class="QLabel" name="labelTrabajadores">
-                                    <property name="text">
-                                      <string>Trabajadores activos</string>
-                                    </property>
-                                  </widget>
-                                </item>
-                                <item>
-                                  <widget class="QLabel" name="valorTrabajadores">
-                                    <property name="text">
-                                      <string>0</string>
-                                    </property>
-                                  </widget>
-                                </item>
-                                <item>
-                                  <widget class="QLabel" name="captionTrabajadores">
-                                    <property name="text">
-                                      <string>Personal registrado</string>
-                                    </property>
-                                  </widget>
-                                </item>
-                              </layout>
-                            </widget>
-                          </item>
-                          <item>
-                            <widget class="QFrame" name="cardCursos">
-                              <layout class="QVBoxLayout" name="cardLayoutCursos">
-                                <property name="leftMargin">
-                                  <number>18</number>
-                                </property>
-                                <property name="topMargin">
-                                  <number>17</number>
-                                </property>
-                                <property name="rightMargin">
-                                  <number>18</number>
-                                </property>
-                                <property name="bottomMargin">
-                                  <number>15</number>
-                                </property>
-                                <property name="spacing">
-                                  <number>5</number>
-                                </property>
-                                <item>
-                                  <widget class="QLabel" name="labelCursos">
-                                    <property name="text">
-                                      <string>Eventos vigentes</string>
-                                    </property>
-                                  </widget>
-                                </item>
-                                <item>
-                                  <widget class="QLabel" name="valorCursos">
-                                    <property name="text">
-                                      <string>0</string>
-                                    </property>
-                                  </widget>
-                                </item>
-                                <item>
-                                  <widget class="QLabel" name="captionCursos">
-                                    <property name="text">
-                                      <string>Sin cancelar</string>
-                                    </property>
-                                  </widget>
-                                </item>
-                              </layout>
-                            </widget>
-                          </item>
-                          <item>
-                            <widget class="QFrame" name="cardInscripciones">
-                              <layout class="QVBoxLayout" name="cardLayoutInscripciones">
-                                <property name="leftMargin">
-                                  <number>18</number>
-                                </property>
-                                <property name="topMargin">
-                                  <number>17</number>
-                                </property>
-                                <property name="rightMargin">
-                                  <number>18</number>
-                                </property>
-                                <property name="bottomMargin">
-                                  <number>15</number>
-                                </property>
-                                <property name="spacing">
-                                  <number>5</number>
-                                </property>
-                                <item>
-                                  <widget class="QLabel" name="labelInscripciones">
-                                    <property name="text">
-                                      <string>Inscripciones activas</string>
-                                    </property>
-                                  </widget>
-                                </item>
-                                <item>
-                                  <widget class="QLabel" name="valorInscripciones">
-                                    <property name="text">
-                                      <string>0</string>
-                                    </property>
-                                  </widget>
-                                </item>
-                                <item>
-                                  <widget class="QLabel" name="captionInscripciones">
-                                    <property name="text">
-                                      <string>Participaciones actuales</string>
-                                    </property>
-                                  </widget>
-                                </item>
-                              </layout>
-                            </widget>
-                          </item>
-                        </layout>
-                      </item>
-                      <item>
-                        <widget class="QLabel" name="lblContadores"/>
-                      </item>
-                      <item>
-                        <layout class="QHBoxLayout" name="dashboardLower">
-                          <property name="spacing">
-                            <number>16</number>
-                          </property>
-                          <item>
-                            <widget class="QFrame" name="panelProximos">
-                              <layout class="QVBoxLayout" name="upcomingLayout">
-                                <property name="leftMargin">
-                                  <number>18</number>
-                                </property>
-                                <property name="topMargin">
-                                  <number>18</number>
-                                </property>
-                                <property name="rightMargin">
-                                  <number>18</number>
-                                </property>
-                                <property name="bottomMargin">
-                                  <number>18</number>
-                                </property>
-                                <property name="spacing">
-                                  <number>9</number>
-                                </property>
-                                <item>
-                                  <widget class="QLabel" name="tituloProximos">
-                                    <property name="text">
-                                      <string>Próximos eventos</string>
-                                    </property>
-                                  </widget>
-                                </item>
-                                <item>
-                                  <widget class="QLabel" name="subProximos">
-                                    <property name="text">
-                                      <string>Capacitaciones programadas por fecha</string>
-                                    </property>
-                                  </widget>
-                                </item>
-                                <item>
-                                  <widget class="QTableWidget" name="tablaProximosCursos">
-                                    <property name="minimumSize">
-                                      <size>
-                                        <width>350</width>
-                                        <height>176</height>
-                                      </size>
-                                    </property>
-                                  </widget>
-                                </item>
-                              </layout>
-                            </widget>
-                          </item>
-                          <item>
-                            <widget class="QFrame" name="panelAccesos">
-                              <property name="maximumSize">
-                                <size>
-                                  <width>280</width>
-                                  <height>16777215</height>
-                                </size>
-                              </property>
-                              <property name="minimumSize">
-                                <size>
-                                  <width>245</width>
-                                  <height>0</height>
-                                </size>
-                              </property>
-                              <layout class="QVBoxLayout" name="accesosLayout">
-                                <property name="leftMargin">
-                                  <number>18</number>
-                                </property>
-                                <property name="topMargin">
-                                  <number>18</number>
-                                </property>
-                                <property name="rightMargin">
-                                  <number>18</number>
-                                </property>
-                                <property name="bottomMargin">
-                                  <number>18</number>
-                                </property>
-                                <property name="spacing">
-                                  <number>11</number>
-                                </property>
-                                <item>
-                                  <widget class="QLabel" name="accesosTitulo">
-                                    <property name="text">
-                                      <string>Accesos rápidos</string>
-                                    </property>
-                                  </widget>
-                                </item>
-                                <item>
-                                  <widget class="QLabel" name="accesosSubtitulo">
-                                    <property name="text">
-                                      <string>Operaciones frecuentes</string>
-                                    </property>
-                                  </widget>
-                                </item>
-                                <item>
-                                  <widget class="QPushButton" name="btnAccesoTrabajador">
-                                    <property name="text">
-                                      <string>Registrar trabajador</string>
-                                    </property>
-                                    <property name="minimumSize">
-                                      <size>
-                                        <width>0</width>
-                                        <height>43</height>
-                                      </size>
-                                    </property>
-                                  </widget>
-                                </item>
-                                <item>
-                                  <widget class="QPushButton" name="btnAccesoCurso">
-                                    <property name="text">
-                                      <string>Programar evento</string>
-                                    </property>
-                                    <property name="minimumSize">
-                                      <size>
-                                        <width>0</width>
-                                        <height>43</height>
-                                      </size>
-                                    </property>
-                                  </widget>
-                                </item>
-                                <item>
-                                  <spacer name="quickBottomGap">
-                                    <property name="orientation">
-                                      <enum>Qt::Vertical</enum>
-                                    </property>
-                                    <property name="sizeHint" stdset="0">
-                                      <size>
-                                        <width>20</width>
-                                        <height>15</height>
-                                      </size>
-                                    </property>
-                                  </spacer>
-                                </item>
-                              </layout>
-                            </widget>
-                          </item>
-                        </layout>
-                      </item>
-                    </layout>
-                  </widget>
+                    <layout class="QVBoxLayout" name="layoutInicio"><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property><property name="spacing"><number>15</number></property><item><layout class="QHBoxLayout" name="layoutHomeTop"><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property><property name="spacing"><number>11</number></property><item><widget class="QLabel" name="lblHomeHeader"><property name="text"><string>PANEL DE CONTROL</string></property></widget></item><item><widget class="QComboBox" name="cmbAnioInicio"><property name="minimumSize"><size><width>110</width><height>36</height></size></property></widget></item><item><spacer name="homeTopFill"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeType"><enum>QSizePolicy::Expanding</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property></spacer></item><item><widget class="QLabel" name="lblFechaHome"><property name="text"><string>23/11/2026</string></property></widget></item><item><widget class="QPushButton" name="btnRefrescarPanelHome"><property name="text"><string>Actualizar</string></property></widget></item></layout></item><item><widget class="QFrame" name="heroPanel"><property name="minimumSize"><size><width>0</width><height>184</height></size></property><layout class="QHBoxLayout" name="heroLayout"><property name="leftMargin"><number>24</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>50</number></property><property name="bottomMargin"><number>0</number></property><property name="spacing"><number>18</number></property><item><layout class="QVBoxLayout" name="heroTextLayout"><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property><property name="spacing"><number>8</number></property><item><widget class="QLabel" name="heroTitle"><property name="text"><string>CENTRO DE CAPACITACIÓN COMPLEJO PETROQUÍMICO CANGREJERA</string></property><property name="wordWrap"><bool>true</bool></property></widget></item><item><widget class="QLabel" name="heroDescription"><property name="text"><string>Consulta los registros y administra las capacitaciones programadas</string></property><property name="wordWrap"><bool>true</bool></property></widget></item><item><spacer name="fillHeroText"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Expanding</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property></spacer></item></layout></item><item><spacer name="heroSpace"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeType"><enum>QSizePolicy::Expanding</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property></spacer></item><item><widget class="QLabel" name="lblIlustracionTrabajador"><property name="minimumSize"><size><width>240</width><height>182</height></size></property><property name="maximumSize"><size><width>240</width><height>182</height></size></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item><item><spacer name="heroSpaceDerecho"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeType"><enum>QSizePolicy::Expanding</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property></spacer></item></layout></widget></item><item><layout class="QHBoxLayout" name="metricRow"><property name="leftMargin"><number>9</number></property><property name="topMargin"><number>8</number></property><property name="rightMargin"><number>9</number></property><property name="bottomMargin"><number>18</number></property><property name="spacing"><number>17</number></property><item><widget class="QFrame" name="cardCursos"><property name="minimumSize"><size><width>190</width><height>110</height></size></property><layout class="QVBoxLayout" name="layoutcardCursos"><property name="leftMargin"><number>13</number></property><property name="topMargin"><number>9</number></property><property name="rightMargin"><number>13</number></property><property name="bottomMargin"><number>12</number></property><property name="spacing"><number>3</number></property><item><widget class="QLabel" name="labelCursos"><property name="text"><string>Eventos programados en el año</string></property></widget></item><item><widget class="QLabel" name="valorCursos"><property name="text"><string>0</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item></layout></widget></item><item><widget class="QFrame" name="cardInscripciones"><property name="minimumSize"><size><width>190</width><height>110</height></size></property><layout class="QVBoxLayout" name="layoutcardInscripciones"><property name="leftMargin"><number>13</number></property><property name="topMargin"><number>9</number></property><property name="rightMargin"><number>13</number></property><property name="bottomMargin"><number>12</number></property><property name="spacing"><number>3</number></property><item><widget class="QLabel" name="labelInscripciones"><property name="text"><string>Participantes inscritos a eventos</string></property></widget></item><item><widget class="QLabel" name="valorInscripciones"><property name="text"><string>0</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item></layout></widget></item><item><widget class="QFrame" name="cardBajas"><property name="minimumSize"><size><width>190</width><height>110</height></size></property><layout class="QVBoxLayout" name="layoutcardBajas"><property name="leftMargin"><number>13</number></property><property name="topMargin"><number>9</number></property><property name="rightMargin"><number>13</number></property><property name="bottomMargin"><number>12</number></property><property name="spacing"><number>3</number></property><item><widget class="QLabel" name="labelBajas"><property name="text"><string>Participantes dados de baja</string></property></widget></item><item><widget class="QLabel" name="valorBajas"><property name="text"><string>0</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item></layout></widget></item></layout></item><item><widget class="QFrame" name="panelProximos"><layout class="QVBoxLayout" name="upcomingLayout"><property name="leftMargin"><number>5</number></property><property name="topMargin"><number>3</number></property><property name="rightMargin"><number>5</number></property><property name="bottomMargin"><number>5</number></property><property name="spacing"><number>12</number></property><item><widget class="QLabel" name="tituloProximos"><property name="text"><string>Eventos programados que inician esta semana</string></property></widget></item><item><widget class="QLabel" name="subProximos"><property name="text"><string/></property></widget></item><item><widget class="QTableWidget" name="tablaProximosCursos"><property name="minimumSize"><size><width>450</width><height>190</height></size></property></widget></item></layout></widget></item><item><spacer name="espacioFinalInicio"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Expanding</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property></spacer></item></layout></widget>
                   <widget class="QWidget" name="tabTrabajadores">
                     <attribute name="title">
                       <string>Trabajadores</string>

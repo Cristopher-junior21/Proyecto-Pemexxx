@@ -288,3 +288,104 @@ QLabel#lblHorasCalculadas {
     border-radius: 8px;
     padding-left: 10px;
 }
+
+/* === PANEL INICIO v1.4 — estilos exclusivos de Inicio y barra lateral === */
+QFrame#barraLateral { background-color: #0E4A45; border: 0px; }
+QLabel#brandInitial { background: transparent; border: 0px; border-radius: 0px; padding: 0px; }
+QFrame#panelPerfilSesion { background: transparent; border: none; }
+QLabel#lblAvatarUsuario { background: transparent; }
+QLabel#lblUsuarioSesion { color: #FFFFFF; font-weight: 600; font-size: 9pt; qproperty-alignment: AlignHCenter; }
+QPushButton#btnCerrarSesion { background: transparent; color: #FFFFFF; border: none; text-align: left; padding: 13px 9px; font-weight: 600; }
+QPushButton#btnCerrarSesion:hover { background-color: #006C67; }
+QLabel#lblHomeHeader { font-size: 15pt; font-weight: 700; color: #0D4C45; }
+QComboBox#cmbAnioInicio { min-width: 100px; max-width: 120px; background: white; color: #153F38; border: 1px solid #B8CCBE; border-radius: 7px; padding: 7px 12px; }
+QLabel#lblFechaHome { color: #73948A; font-weight: 700; font-size: 9pt; }
+QPushButton#btnRefrescarPanelHome { background-color: #E6F1E4; color: #12504A; border: 1px solid #B9D3BE; border-radius: 7px; padding: 8px 17px; }
+QFrame#heroPanel { background-color: #E9F0E5; border: 1px solid #BED2C0; border-radius: 14px; }
+QLabel#heroTitle { color: #006C67; font-size: 11pt; font-weight: 700; }
+QLabel#heroDescription { color: #355443; font-size: 10pt; }
+QLabel#lblIlustracionTrabajador { background: transparent; border: none; }
+QFrame#cardCursos, QFrame#cardInscripciones, QFrame#cardBajas { background-color: #468985; border: none; border-radius: 20px; }
+QFrame#cardInscripciones { background-color: #14726E; }
+QFrame#cardBajas { background-color: #8E9E8F; }
+QLabel#labelCursos, QLabel#labelInscripciones, QLabel#labelBajas { color: #FFFFFF; font-weight: 700; font-size: 9pt; qproperty-alignment: AlignHCenter; }
+QLabel#valorCursos, QLabel#valorInscripciones, QLabel#valorBajas { color: #FFFFFF; font-weight: 700; font-size: 23pt; }
+QFrame#panelProximos { background: transparent; border: none; }
+QLabel#tituloProximos { color: #234F47; font-weight: 600; font-size: 11pt; }
+QLabel#subProximos { color: #729488; font-size: 9pt; }
+QTableWidget#tablaProximosCursos { background: #FFFFFF; alternate-background-color: #F5F8F6; border: 1px solid #E0E9E2; border-radius: 7px; }
+QTableWidget#tablaProximosCursos QHeaderView::section { background: #DCEAE1; color: #0D4A44; padding: 10px 8px; font-weight: 700; font-size: 9pt; }
+
+
+/* v1.4.1 - Menus de seleccion legibles en Windows / Qt Fusion.
+   Se aplica a TODOS los selectores, incluyendo Ano, Eventos, Reportes y Roles. */
+QComboBox {
+    color: #163E38;
+    background-color: #FFFFFF;
+    selection-background-color: #DCEAE1;
+    selection-color: #0E4A45;
+}
+QComboBox QAbstractItemView {
+    background-color: #FFFFFF;
+    color: #163E38;
+    border: 1px solid #B7CDC0;
+    outline: none;
+    selection-background-color: #DCEAE1;
+    selection-color: #0E4A45;
+}
+QComboBox QAbstractItemView::item {
+    background-color: #FFFFFF;
+    color: #163E38;
+    min-height: 30px;
+    padding: 5px 8px;
+}
+QComboBox QAbstractItemView::item:hover,
+QComboBox QAbstractItemView::item:selected {
+    background-color: #DCEAE1;
+    color: #0E4A45;
+}
+QComboBox QAbstractItemView::item:disabled {
+    color: #80968A;
+}
+/* Fondo real del logo, nunca un cuadro blanco alrededor. */
+QLabel#brandInitial {
+    background-color: transparent;
+    border: none;
+    padding: 0px;
+}
+
+/* Inicio v1.4.2: jerarquía tipográfica, figura recortada, salir */
+QFrame#heroPanel { min-height: 184px; }
+QLabel#heroTitle { font-size: 16pt; font-weight: 700; color: #006C67; }
+QLabel#heroDescription { font-size: 12pt; color: #355443; }
+QLabel#lblIlustracionTrabajador { background-color: transparent; border: none; padding: 0px; }
+QPushButton#btnCerrarSesion {
+  color: #FFFFFF; background-color: transparent; border: none;
+  font-weight: 600; font-size: 10pt; border-radius: 7px;
+  text-align: left; padding: 8px 12px; min-height: 32px;
+}
+QPushButton#btnCerrarSesion:hover { background-color: #006C67; }
+QPushButton#btnCerrarSesion:pressed { background-color: #0A625C; }
+
+QPushButton[nav="true"] { padding: 7px 12px; min-height: 30px; }
+
+/* Menú lateral desplazable. Cerrar sesión permanece visible al pie. */
+QScrollArea#sidebarNavScroll, QWidget#sidebarNavContent {
+    background: transparent;
+    border: 0;
+}
+QScrollArea#sidebarNavScroll > QWidget { background: transparent; }
+QScrollArea#sidebarNavScroll QScrollBar:vertical {
+    background: transparent;
+    width: 6px;
+    margin: 0;
+}
+QScrollArea#sidebarNavScroll QScrollBar::handle:vertical {
+    background: #7BA98D;
+    border-radius: 3px;
+    min-height: 18px;
+}
+QScrollArea#sidebarNavScroll QScrollBar::add-line:vertical,
+QScrollArea#sidebarNavScroll QScrollBar::sub-line:vertical {
+    height: 0;
+}

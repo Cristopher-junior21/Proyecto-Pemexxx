@@ -1,26 +1,25 @@
-/* Acceso institucional — usa la misma paleta del panel principal. */
-QDialog { background-color: #F5F8F6; font-family: "Segoe UI", "Arial"; font-size: 10pt; color: #231F20; }
-QFrame#panelMarca { background-color: #0E4A45; }
-QLabel#logoLogin { background-color: #FFFFFF; border-radius: 11px; padding: 3px; }
-QLabel#nombreMarca { color: #FFFFFF; font-size: 19pt; font-weight: 700; padding-top: 8px; }
-QLabel#nombreSistema { color: #B5CD9D; font-size: 10pt; font-weight: 600; }
-QLabel#marcaDescripcion { color: #E1EEE5; font-size: 11pt; }
-QLabel#marcaPie { color: #D7E6DA; font-size: 9pt; }
-QFrame#panelAcceso { background-color: #FFFFFF; }
-QLabel#lblTitulo { color: #0E4A45; font-size: 23pt; font-weight: 700; }
-QLabel#lblSubtitulo { color: #56876A; font-size: 10pt; }
-QLabel#lblUsuario, QLabel#lblContrasena { color: #355443; font-weight: 700; }
-QLabel#lblAviso { color: #56876A; font-size: 8.5pt; }
-QLineEdit {
-    background-color: #FFFFFF; color: #231F20;
-    border: 1px solid #CADDD0; border-radius: 9px; padding: 10px 12px;
-    selection-background-color: #7BA98D;
-}
-QLineEdit:focus { background-color: #FFFFFF; border: 2px solid #006C67; }
-QPushButton#btnEntrar {
-    background-color: #006C67; color: #FFFFFF;
-    border: 1px solid #006C67; border-radius: 9px;
-    font-weight: 700; padding: 10px 14px;
-}
-QPushButton#btnEntrar:hover { background-color: #0E4A45; border-color: #0E4A45; }
-QPushButton#btnEntrar:disabled { background-color: #DCE8DF; color: #698074; }
+/* SOLO inicio de sesión; no afecta los módulos de la aplicación. */
+QDialog { background: white; color: #16443F; font-family: "Bahnschrift", "Segoe UI", "Arial"; font-size: 10pt; }
+QFrame#panelMarca { background: #0D4842; }
+QFrame#panelAcceso { background: #FFFFFF; }
+QLabel#logoLogin { background: transparent; background-color: transparent; border: 0px; border-radius: 0px; padding: 0px; }
+QLabel#lblTitulo { color: #0D4842; font-size: 26pt; font-weight: 700; }
+QLabel#lblSubtitulo { color: #47886E; font-size: 10pt; }
+QLabel#lblUsuario, QLabel#lblContrasena { color: #194940; font-weight: 700; }
+QLabel#lblError { color: #AA343A; font-size: 9pt; }
+QLabel#lblAviso { color: #8A9F94; font-size: 8pt; }
+QLineEdit { border-radius: 7px; border: 1px solid #C9DAD1; padding: 8px 12px; background: white; color: #213E35; }
+QLineEdit:focus { border: 2px solid #00766C; }
+QToolButton#btnMostrarClave { background: #F3F8F5; color: #0D4842; border: 1px solid #CBDDD2; border-radius: 7px; padding: 5px; }
+QToolButton#btnMostrarClave:hover { background: #E2EFE7; }
+QPushButton#btnRecuperar { color: #00806D; background: transparent; text-align: center; border: none; font-size: 9pt; font-weight: 700; padding: 4px 0; }
+QPushButton#btnRecuperar:hover { color: #0D4842; text-decoration: underline; }
+QPushButton#btnEntrar { border: none; border-radius: 7px; background: #00766C; color: white; font-weight: 700; padding: 10px; }
+QPushButton#btnEntrar:hover { background: #0D4842; }
+QPushButton#btnEntrar:disabled { background: #C3D8CD; }
+/* Estilos del diálogo de recuperación existente */
+QLabel#lblTituloRecuperacion { font-weight: 700; font-size: 20pt; color: #0D4842; }
+QLabel#lblInstrucciones { color: #47886E; }
+QLabel#lblEstadoRecuperacion { color: #AA343A; }
+QPushButton#btnRestablecer { background: #00766C; color: white; border-radius: 7px; padding: 9px; font-weight: 700; }
+QPushButton#btnCancelar { background: #E3EFE8; color: #16443F; border-radius: 7px; padding: 9px; }
