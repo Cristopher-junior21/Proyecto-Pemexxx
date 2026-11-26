@@ -115,18 +115,38 @@ class CursosMixin:
         return dialogo.exec() == QDialog.Accepted
 
     def cargar_cursos(self):
-        filtro='%'+self._w('txtBuscarCurso').text().strip()+'%'
-        rows=db.fetchall('''SELECT c.id,c.clave_evento,c.nombre,tc.nombre AS tipo,
+        # Consulta por año y por la sección elegida en Eventos.
+
+        # Cumplidos = cualquier estado distinto de CANCELADO, por indicación del usuario.
+        filtro = '%' + self._w('txtBuscarCurso').text().strip() + '%'
+        modo = getattr(self, '_modo_lista_eventos', 'modificar')
+        if modo == 'cancelados':
+            condicion = "AND c.estado='CANCELADO'"
+        else:
+            condicion = "AND c.estado<>'CANCELADO'"
+        rows = db.fetchall(f'''SELECT c.id,c.clave_evento,c.nombre,tc.nombre AS tipo,
             c.clasificacion_evento,c.modalidad,c.fecha_inicio,c.fecha_fin,
             c.duracion_horas,c.lugar,c.enlace_virtual,c.instructor,c.estado
             FROM cursos c LEFT JOIN tipos_curso tc ON tc.id=c.tipo_curso_id
-            WHERE YEAR(c.fecha_inicio)=%s AND (c.nombre LIKE %s
-              OR COALESCE(c.clave_evento,'') LIKE %s OR COALESCE(tc.nombre,'') LIKE %s)
+            WHERE YEAR(c.fecha_inicio)=%s {condicion}
+              AND (c.nombre LIKE %s OR COALESCE(c.clave_evento,'') LIKE %s
+                   OR COALESCE(tc.nombre,'') LIKE %s)
             ORDER BY c.fecha_inicio DESC,c.id DESC LIMIT 500''',
             (self.anio,filtro,filtro,filtro))
-        self._cargar_tabla('tablaCursos',[(r['id'],r['clave_evento'] or '—',r['nombre'],r['tipo'] or '—',
-                r['clasificacion_evento'] or '—',r['modalidad'] or '—',r['fecha_inicio'],r['fecha_fin'],
-                r['duracion_horas'] or '—',r['instructor'] or '—',r['estado']) for r in rows])
+        self._cargar_tabla('tablaCursos', [
+            (r['id'],r['clave_evento'] or '—',r['nombre'],r['tipo'] or '—',
+             r['clasificacion_evento'] or '—',r['modalidad'] or '—',
+             r['fecha_inicio'],r['fecha_fin'],r['duracion_horas'] or '—',
+             r['instructor'] or '—',r['estado']) for r in rows])
+        estado = {
+            'modificar': 'eventos disponibles para modificar',
+            'cumplidos': 'eventos no cancelados',
+            'cancelados': 'eventos cancelados',
+        }.get(modo, 'eventos')
+        if hasattr(self, '_w'):
+            self._w('lblEstadoConsultaEventos').setText(
+                f'{len(rows)} {estado} · {self.anio}' +
+                (' (máximo 500 resultados)' if len(rows) == 500 else ''))
 
     def editar_curso_seleccionado(self):
         cid=self._seleccionado('tablaCursos')
@@ -234,8 +254,12 @@ class CursosMixin:
             ('Instructor', instructor or 'Sin especificar'),
             ('Estado automático', estado.replace('_',' ').title()),
         )
-        if not self._mostrar_vista_previa_evento(datos_vista):
-            return  # No se escribió nada en MySQL.
+        if getattr(self,'_flujo_eventos_activo',False):
+            if not getattr(self,'_vista_confirmada_evento',False):
+                self._vista_previa_integrada_evento(datos_vista)
+                return  # El usuario todavía no ha confirmado el guardado.
+        elif not self._mostrar_vista_previa_evento(datos_vista):
+            return  # Compatibilidad con otra vista que aún llame al guardado.
         args=(clave,nombre,tipo,mod,clas,ini,fin,hora_ini,hora_fin,dur,lugar,link,
               instructor,estado)
         if self.curso_id is None:
@@ -247,12 +271,21 @@ class CursosMixin:
                clasificacion_evento=%s,fecha_inicio=%s,fecha_fin=%s,hora_inicio=%s,hora_fin=%s,
                duracion_horas=%s,lugar=%s,enlace_virtual=%s,instructor=%s,estado=%s WHERE id=%s''', args+(self.curso_id,))
         self.nuevo_curso(preguntar=False);self.actualizar_todo()
+        if hasattr(self,'_abrir_consulta_eventos'):
+            self._abrir_consulta_eventos('modificar')
+        elif hasattr(self,'_mostrar_flujo_eventos'):
+            self._mostrar_flujo_eventos('listado')
         QMessageBox.information(self.ui,'Evento guardado','Los datos del evento se guardaron correctamente.')
 
     def cancelar_curso(self):
         if not self._requiere('captura'):return
+        if getattr(self, '_modo_lista_eventos', '') != 'modificar':
+            raise PermissionError('La cancelación solo está disponible desde Modificar evento.')
         cid=self._seleccionado('tablaCursos')
         if cid is None:raise ValueError('Selecciona un evento para cancelarlo.')
+        actual=db.fetchall('SELECT estado FROM cursos WHERE id=%s',(cid,))
+        if not actual or actual[0]['estado']=='CANCELADO':
+            raise ValueError('El evento ya fue cancelado o no existe.')
         if not self._confirmar_descartar('evento'):return
         if QMessageBox.question(self.ui,'Cancelar evento','¿Cancelar este evento y conservar su historial?')!=QMessageBox.Yes:
             return

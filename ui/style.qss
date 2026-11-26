@@ -389,3 +389,126 @@ QScrollArea#sidebarNavScroll QScrollBar::add-line:vertical,
 QScrollArea#sidebarNavScroll QScrollBar::sub-line:vertical {
     height: 0;
 }
+
+/* ============================================================
+   Eventos: pantalla de elección, consulta y registro por fases
+   ============================================================ */
+QLabel#lblTituloSelectorEventos {
+    color: #104B43; font-size: 29px; font-weight: 700;
+    margin-bottom: 7px;
+}
+QLabel#lblSubtituloSelectorEventos {
+    color: #5A7970; font-size: 15px; margin-bottom: 22px;
+}
+QPushButton#btnAbrirListadoEventos, QPushButton#btnAbrirRegistroEventos {
+    font-size: 20px; font-weight: 700; text-align: center;
+    padding: 30px 24px; border: 1px solid #BAD5C7;
+    border-radius: 17px; background: #E8F4EC; color: #09574C;
+    min-height: 190px;
+}
+QPushButton#btnAbrirListadoEventos:hover,
+QPushButton#btnAbrirRegistroEventos:hover {
+    background: #D1EADD; border-color: #008A76;
+}
+QPushButton#btnAbrirRegistroEventos {
+    background: #087C6D; color: #FFFFFF;
+}
+QPushButton#btnAbrirRegistroEventos:hover {
+    background: #0A655A; color: #FFFFFF;
+}
+QLabel#lblTituloFormularioEventos, QLabel#lblCabeceraListadoEventos,
+QLabel#lblTitulopaginaPasoGeneral, QLabel#lblTitulopaginaPasoFechas,
+QLabel#lblTitulopaginaPasoClasificacion, QLabel#lblTituloVistaPreviaEvento {
+    color: #104B43; font-size: 23px; font-weight: 700;
+}
+QLabel#lblProgresoEventos {
+    color: #047C67; font-size: 14px; font-weight: 700;
+}
+QLabel#lblInfopaginaPasoGeneral,
+QLabel#lblInfopaginaPasoFechas,
+QLabel#lblInfopaginaPasoClasificacion,
+QLabel#lblSubVistaPreviaEvento {
+    color: #628478; font-size: 12px;
+}
+QPushButton#btnEventoSiguiente, QPushButton#btnCursoGuardar,
+QPushButton#btnCrearEventoDesdeListado {
+    background: #007F70; color: #FFFFFF; border-radius: 8px;
+    padding: 8px 14px; min-height: 38px; font-weight: 700;
+}
+QPushButton#btnEventoSiguiente:hover, QPushButton#btnCursoGuardar:hover,
+QPushButton#btnCrearEventoDesdeListado:hover { background: #006357; }
+QPushButton#btnEventoAnterior,
+QPushButton#btnVolverInicioListadoEventos,
+QPushButton#btnVolverInicioFormularioEventos,
+QPushButton#btnEditarEventoListado {
+    background: #E3F1EA; color: #075348; border: 1px solid #C5DAD0;
+    border-radius: 8px; padding: 8px 14px; min-height: 38px;
+}
+QTextBrowser#txtVistaPreviaEvento {
+    background: #FFFFFF; color: #224137;
+    border: 1px solid #D2E5D9; border-radius: 10px;
+    padding: 14px;
+}
+QStackedWidget#stackedEventos, QStackedWidget#stackPasosEvento {
+    background: transparent;
+}
+
+
+/* v1.6 · Eventos: cuatro tarjetas de navegación */
+QWidget#paginaSeleccionEventos {
+    background-color: #F5F8F6;
+}
+QLabel#lblTituloSelectorEventos {
+    color: #056358;
+    background-color: #E9F1E6;
+    border: 1px solid #BDD5C0;
+    border-radius: 16px;
+    font-size: 22px;
+    font-weight: 800;
+    padding: 22px 25px;
+    min-height: 85px;
+}
+QLabel#lblSubtituloSelectorEventos {
+    color: #53766D;
+    font-size: 14px;
+    padding: 2px 4px;
+}
+QPushButton#btnAbrirRegistroEventos,
+QPushButton#btnAbrirListadoEventos,
+QPushButton#btnEventosCumplidos,
+QPushButton#btnEventosCancelados {
+    color: #FFFFFF;
+    border: none;
+    border-radius: 17px;
+    padding: 20px 12px;
+    min-height: 185px;
+    font-size: 18px;
+    font-weight: 750;
+    text-align: center;
+}
+QPushButton#btnAbrirRegistroEventos {
+    background-color: #498D8B;
+}
+QPushButton#btnAbrirRegistroEventos:hover { background-color: #377A78; }
+QPushButton#btnAbrirListadoEventos {
+    background-color: #104E49;
+}
+QPushButton#btnAbrirListadoEventos:hover { background-color: #0C3F3B; }
+QPushButton#btnEventosCumplidos {
+    background-color: #107874;
+}
+QPushButton#btnEventosCumplidos:hover { background-color: #086760; }
+QPushButton#btnEventosCancelados {
+    background-color: #D62931;
+}
+QPushButton#btnEventosCancelados:hover { background-color: #B72029; }
+QPushButton#btnAbrirRegistroEventos:disabled,
+QPushButton#btnAbrirListadoEventos:disabled {
+    background-color: #A5B8B2;
+    color: #EBF0ED;
+}
+QLabel#lblEstadoConsultaEventos {
+    color: #56876A;
+    font-size: 12px;
+    padding: 3px 5px;
+}

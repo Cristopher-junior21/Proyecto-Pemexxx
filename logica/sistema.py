@@ -1,17 +1,19 @@
 """Controlador del panel: componentes editables en ui/main.ui."""
 from datetime import date, timedelta
+from html import escape
 import re
 from pathlib import Path
 import mysql.connector
 from PySide6.QtCore import (QFile, QObject, Qt, QTimer, QEvent, QSize, QPoint,
-                             QPropertyAnimation, QAbstractAnimation)
+                             QPropertyAnimation, QAbstractAnimation, QDate)
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (QAbstractItemView, QHeaderView, QMessageBox,
                               QTableWidgetItem, QLineEdit, QLabel, QComboBox,
                               QListView, QStyleFactory, QStyledItemDelegate,
                               QGraphicsDropShadowEffect)
 from database import conexion as db
-from logica.reglas import tiene_permiso
+from logica.reglas import (tiene_permiso, validar_clave_evento,
+                          validar_duracion, calcular_horas_programadas)
 from logica.identidad_visual import aplicar_marca
 from PySide6.QtGui import QPixmap, QColor, QPalette, QIcon
 from logica.trabajadores import TrabajadoresMixin
@@ -123,6 +125,7 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         self._preparar_tablas()
         self._preparar_anios()
         self._configurar_eventos()
+        self._preparar_flujo_eventos()
         self._preparar_navegacion()
         self._safe(self.preparar_reportes)
         self._configurar_desplegables()
@@ -463,7 +466,9 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         self.ui.setWindowTitle(f'Sistema de Capacitación Cangrejera — {self.anio}')
         self._w('lblTituloAnio').setText(f'Sistema de Capacitación Cangrejera — {self.anio}')
         self._w('cmbReporteAnio').setCurrentIndex(max(0,self._w('cmbReporteAnio').findData(self.anio)))
+        self._limitar_calendarios_eventos()
         self.nuevo_curso(preguntar=False)
+        self._mostrar_flujo_eventos('inicio')
         self._w('lblEncabezado').setText(f'{PAGINAS[self._w("tabsPrincipal").currentIndex()][1]} · {self.anio}')
         self._sincronizar_selector_inicio()
         self._safe(self.actualizar_todo)
@@ -496,6 +501,8 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
             tab.blockSignals(True);tab.setCurrentIndex(anterior);tab.blockSignals(False)
             return
         self._ultima_pagina=indice
+        if indice==2 and anterior!=2:
+            self._mostrar_flujo_eventos('inicio')
         for i,(name,_,_) in enumerate(PAGINAS):
             self._w('btnNav'+name).setChecked(i==indice)
         # El dashboard tiene encabezado propio; otros módulos conservan su diseño actual.
@@ -512,7 +519,7 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
             'btnTrabDesactivar':lambda:self.cambiar_estado_trabajador(0),
             'btnTrabReactivar':lambda:self.cambiar_estado_trabajador(1),
             'btnTrabDetalle':self.abrir_detalle,
-            'btnCursoGuardar':self.guardar_curso,'btnCursoNuevo':self.nuevo_curso,
+            'btnCursoGuardar':self._guardar_confirmado_evento,'btnCursoNuevo':self._limpiar_formulario_evento,
             'btnCursoCancelar':self.cancelar_curso,
             'btnInscribir':self.inscribir,'btnDarBaja':self.baja_inscripcion,
             'btnRegistrarAscenso':self.registrar_ascenso,
@@ -530,7 +537,6 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         self._w('txtBuscarTrabajador').textChanged.connect(lambda _=None:self._safe(self.cargar_trabajadores))
         self._w('txtBuscarCurso').textChanged.connect(lambda _=None:self._safe(self.cargar_cursos))
         self._w('tablaTrabajadores').itemSelectionChanged.connect(lambda:self._safe(self.editar_trabajador_seleccionado))
-        self._w('tablaCursos').itemSelectionChanged.connect(lambda:self._safe(self.editar_curso_seleccionado))
         for w in ('fechaCursoInicio','fechaCursoFin'):
             self._w(w).dateChanged.connect(lambda _=None:self._actualizar_resumen_horas())
         for w in ('horaCursoInicio','horaCursoFin'):
@@ -554,6 +560,7 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         self._w('btnNavUsuarios').setVisible(admin)
         for name in ('btnTrabGuardar','btnTrabNuevo','btnTrabDesactivar','btnTrabReactivar',
                      'btnTrabDetalle','btnCursoGuardar','btnCursoNuevo','btnCursoCancelar',
+                     'btnAbrirRegistroEventos','btnAbrirListadoEventos','btnCrearEventoDesdeListado','btnEditarEventoListado',
                      'btnInscribir','btnDarBaja','btnRegistrarAscenso','btnCedulaGenerar','btnCedulaVista','btnDetalleTrabajador'):
             self._w(name).setEnabled(edita)
         for name in ('txtFicha','txtNombre','txtPuesto','txtDepartamento','txtClaveEvento',
@@ -610,7 +617,8 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
           (SELECT COUNT(*) FROM cursos WHERE estado='PROGRAMADO'
              AND YEAR(fecha_inicio)=%s) AS eventos,
           (SELECT COUNT(*) FROM inscripciones i JOIN cursos c ON c.id=i.curso_id
-             WHERE i.estado='INSCRITO' AND YEAR(c.fecha_inicio)=%s) AS inscritos,
+             WHERE i.estado='INSCRITO' AND c.estado<>'CANCELADO'
+               AND YEAR(c.fecha_inicio)=%s) AS inscritos,
           (SELECT COUNT(*) FROM inscripciones i JOIN cursos c ON c.id=i.curso_id
              WHERE i.estado='BAJA' AND YEAR(c.fecha_inicio)=%s) AS bajas''',
              (self.anio,self.anio,self.anio))[0]
@@ -638,5 +646,191 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
              modalidad.get(r['modalidad'],r['modalidad'] or '—')) for r in rows]
         self._cargar_tabla('tablaProximosCursos',valores,oculta_id=False)
         self._w('subProximos').setText('' if rows else 'No hay eventos programados para esta semana')
+
+    # -----------------------------------------------------------
+    # MÓDULO EVENTOS: DOS ACCESOS Y FORMULARIO EN LA MISMA VENTANA
+    # -----------------------------------------------------------
+    def _preparar_flujo_eventos(self):
+        """Cuatro entradas a Eventos y formulario por fases en la misma ventana."""
+        self._flujo_eventos_activo = False
+        self._vista_confirmada_evento = False
+        self._modo_lista_eventos = 'modificar'
+        acciones = {
+            'btnAbrirRegistroEventos': self._nuevo_evento_desde_menu,
+            'btnAbrirListadoEventos': lambda: self._abrir_consulta_eventos('modificar'),
+            'btnEventosCumplidos': lambda: self._abrir_consulta_eventos('cumplidos'),
+            'btnEventosCancelados': lambda: self._abrir_consulta_eventos('cancelados'),
+            'btnVolverInicioListadoEventos': lambda: self._mostrar_flujo_eventos('inicio'),
+            'btnCrearEventoDesdeListado': self._nuevo_evento_desde_menu,
+            'btnEditarEventoListado': self._editar_evento_desde_listado,
+            'btnVolverInicioFormularioEventos': self._volver_desde_formulario,
+            'btnEventoAnterior': self._paso_anterior_evento,
+            'btnEventoSiguiente': self._paso_siguiente_evento,
+        }
+        for nombre, accion in acciones.items():
+            self._w(nombre).clicked.connect(
+                lambda checked=False, fn=accion: self._safe(fn))
+        self._limitar_calendarios_eventos()
+        self._mostrar_flujo_eventos('inicio')
+
+    def _abrir_consulta_eventos(self, modo):
+        """Selecciona la consulta sin duplicar tablas ni cambiar datos de MySQL.
+
+        'cumplidos' se interpreta según la especificación del área: TODOS los
+        eventos no cancelados, incluidos los programados y en curso.
+        """
+        if modo not in ('modificar', 'cumplidos', 'cancelados'):
+            raise ValueError('No se reconoce la consulta de Eventos.')
+        if modo == 'modificar' and not self._requiere('captura'):
+            return
+        self._modo_lista_eventos = modo
+        rotulos = {
+            'modificar': ('Modificar evento', 'Selecciona un evento vigente para editarlo o cancelarlo.'),
+            'cumplidos': ('Eventos cumplidos',
+                          'Eventos no cancelados: programados, en curso y finalizados.'),
+            'cancelados': ('Eventos cancelados',
+                           'Historial de eventos cancelados; los registros no se eliminan.'),
+        }
+        titulo, explicacion = rotulos[modo]
+        self._w('lblCabeceraListadoEventos').setText(titulo)
+        self._w('tituloListadoCursos').setText(explicacion)
+        self._w('txtBuscarCurso').clear()
+        # Las consultas históricas son de solo lectura.
+        edita = modo == 'modificar' and self.usuario['rol'] in ('ADMIN', 'CAPTURA')
+        for nombre in ('btnEditarEventoListado', 'btnCursoCancelar'):
+            self._w(nombre).setVisible(edita)
+            self._w(nombre).setEnabled(edita)
+        # El registro se hace desde su propia tarjeta, no desde estas consultas.
+        self._w('btnCrearEventoDesdeListado').setVisible(False)
+        self._mostrar_flujo_eventos('listado')
+
+    def _limitar_calendarios_eventos(self):
+        """Permite elegir fechas del año activo únicamente desde un calendario."""
+        inicio=QDate(self.anio,1,1)
+        fin=QDate(self.anio,12,31)
+        for nombre in ('fechaCursoInicio','fechaCursoFin'):
+            campo=self._w(nombre)
+            campo.setCalendarPopup(True)
+            campo.setDisplayFormat('dd/MM/yyyy')
+            campo.setDateRange(inicio,fin)
+            campo.lineEdit().setReadOnly(True)  # Evita editar el año con teclado.
+            campo.setToolTip(f'Elige una fecha del año {self.anio} desde el calendario')
+
+    def _mostrar_flujo_eventos(self,vista):
+        pag={'inicio':0,'listado':1,'registro':2}
+        if vista not in pag:raise ValueError('Vista de Eventos desconocida.')
+        self._w('stackedEventos').setCurrentIndex(pag[vista])
+        self._flujo_eventos_activo=(vista=='registro')
+        if vista=='listado':self._safe(self.cargar_cursos)
+
+    def _nuevo_evento_desde_menu(self):
+        if not self._requiere('captura'):return
+        if not self._confirmar_descartar('evento'):return
+        self.nuevo_curso(preguntar=False)
+        self._w('lblTituloFormularioEventos').setText('Registrar evento')
+        self._mostrar_flujo_eventos('registro')
+        self._mostrar_paso_evento(0)
+
+    def _editar_evento_desde_listado(self):
+        if getattr(self, '_modo_lista_eventos', None) != 'modificar':
+            raise PermissionError('Para editar un evento, entra a Modificar evento.')
+        if not self._requiere('captura'):return
+        seleccionado=self._seleccionado('tablaCursos')
+        if seleccionado is None:
+            raise ValueError('Selecciona un evento de la tabla para editarlo.')
+        self.editar_curso_seleccionado()
+        if self.curso_id!=seleccionado:return
+        self._w('lblTituloFormularioEventos').setText('Modificar evento')
+        self._mostrar_flujo_eventos('registro')
+        self._mostrar_paso_evento(0)
+
+    def _volver_desde_formulario(self):
+        if not self._confirmar_descartar('evento'):return
+        self.nuevo_curso(preguntar=False)
+        self._mostrar_flujo_eventos('inicio')
+
+    def _limpiar_formulario_evento(self):
+        if not self._confirmar_descartar('evento'):return
+        self.nuevo_curso(preguntar=False)
+        self._w('lblTituloFormularioEventos').setText('Registrar evento')
+        self._mostrar_paso_evento(0)
+
+    def _mostrar_paso_evento(self,indice):
+        if indice not in range(4):raise ValueError('Paso de Eventos desconocido.')
+        titulos=('Datos generales','Fechas y horarios',
+                 'Clasificación y modalidad','Vista previa')
+        self._w('stackPasosEvento').setCurrentIndex(indice)
+        self._w('lblProgresoEventos').setText(
+            f'Paso {indice+1} de 4 · {titulos[indice]}')
+        self._w('btnEventoAnterior').setEnabled(indice>0)
+        self._w('btnEventoSiguiente').setVisible(indice<3)
+        self._w('btnCursoGuardar').setVisible(indice==3)
+        self._vista_confirmada_evento=False
+
+    def _validar_paso_evento(self,indice):
+        """No avanza hasta completar los datos necesarios en la fase actual."""
+        if indice==0:
+            validar_clave_evento(self._w('txtClaveEvento').text().strip())
+            if not self._w('txtCursoNombre').text().strip():
+                raise ValueError('Escribe el nombre del evento para continuar.')
+        elif indice==1:
+            inicio=self._w('fechaCursoInicio').date().toPython()
+            fin=self._w('fechaCursoFin').date().toPython()
+            if inicio.year!=self.anio or fin.year!=self.anio:
+                raise ValueError(f'Las fechas deben pertenecer al año de gestión {self.anio}.')
+            validar_duracion(calcular_horas_programadas(
+                inicio,fin,self._w('horaCursoInicio').time().toPython(),
+                self._w('horaCursoFin').time().toPython()))
+        elif indice==2:
+            tipo=self._w('cmbCursoTipo').currentData()
+            clase=self._w('cmbClasificacionEvento').currentData()
+            mod=self._w('cmbCursoModalidad').currentData()
+            if tipo is None or clase not in ('CONTRACTUAL','CONFIANZA','ASCENSO'):
+                raise ValueError('Selecciona el tipo y la clasificación del evento.')
+            if mod=='PRESENCIAL':
+                if not self._w('txtCursoLugar').text().strip():
+                    raise ValueError('Indica dónde se impartirá el evento presencial.')
+            elif mod=='EN_LINEA':
+                enlace=self._w('txtCursoEnlaceVirtual').text().strip()
+                if not enlace.startswith(('https://','http://')):
+                    raise ValueError('Introduce un enlace http(s) válido para el evento en línea.')
+            else:
+                raise ValueError('Selecciona la modalidad del evento.')
+
+    def _paso_siguiente_evento(self):
+        paso=self._w('stackPasosEvento').currentIndex()
+        if paso>=3:return
+        self._validar_paso_evento(paso)
+        if paso==2:
+            # La validación completa y el resumen están en CursosMixin.
+            # Cuando hay flujo por fases, guardar_curso NO persiste todavía.
+            self.guardar_curso()
+            return
+        self._mostrar_paso_evento(paso+1)
+
+    def _paso_anterior_evento(self):
+        paso=self._w('stackPasosEvento').currentIndex()
+        if paso>0:self._mostrar_paso_evento(paso-1)
+
+    def _vista_previa_integrada_evento(self,datos):
+        """Muestra el resumen en el mismo módulo, no abre un QDialog."""
+        filas=[]
+        for titulo,valor in datos:
+            titulo=escape(str(titulo))
+            texto=escape(str(valor if valor is not None else '—'))
+            filas.append(f'<tr><th style="text-align:left;padding:10px;background:#eef5ef">{titulo}</th>'
+                         f'<td style="padding:10px">{texto}</td></tr>')
+        contenido='<html><body style="font-family:Arial;font-size:13px;color:#183c35">'
+        contenido+='<table cellspacing="0" cellpadding="0" width="100%" border="0">'
+        contenido+=''.join(filas)+'</table></body></html>'
+        self._w('txtVistaPreviaEvento').setHtml(contenido)
+        self._mostrar_paso_evento(3)
+
+    def _guardar_confirmado_evento(self):
+        if self._w('stackPasosEvento').currentIndex()!=3:
+            raise ValueError('Revisa todas las fases antes de guardar el evento.')
+        self._vista_confirmada_evento=True
+        try:self.guardar_curso()  # Vuelve a validar los datos antes del INSERT/UPDATE.
+        finally:self._vista_confirmada_evento=False
 
     def show(self):self.ui.show()
