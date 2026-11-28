@@ -9,7 +9,7 @@
 QMainWindow, QWidget#centralwidget, QFrame#contenidoPrincipal {
     background-color: #F5F8F6;
     color: #231F20;
-    font-family: "Segoe UI", "Arial";
+    font-family: "Rockwell";
     font-size: 10pt;
 }
 QFrame#barraLateral {
@@ -27,7 +27,7 @@ QLabel#brandTitle {
     font-weight: 700;
     padding-top: 10px;
 }
-QLabel#brandSubtitle { color: #D8E7DE; font-size: 8pt; font-weight: 600; }
+QLabel#brandSubtitle { color: #D8E7DE; font-size: 8pt; font-weight: 700; }
 QLabel#lblMenu { color: #B5CD9D; font-size: 8pt; font-weight: 700; padding-top: 10px; padding-bottom: 8px; }
 QPushButton[nav="true"] {
     background-color: transparent;
@@ -37,13 +37,13 @@ QPushButton[nav="true"] {
     padding: 11px 16px;
     text-align: left;
     font-size: 10pt;
-    font-weight: 600;
+    font-weight: 700;
 }
 QPushButton[nav="true"]:hover { background-color: #006C67; color: #FFFFFF; }
 QPushButton[nav="true"]:checked { background-color: #FFFFFF; color: #0E4A45; font-weight: 700; }
 QFrame#sidebarConnection { background-color: #355443; border: none; border-radius: 11px; }
 QLabel#lblEstadoTitle { color: #B5CD9D; font-size: 8pt; font-weight: 700; }
-QLabel#lblEstado { color: #FFFFFF; font-size: 9pt; font-weight: 600; }
+QLabel#lblEstado { color: #FFFFFF; font-size: 9pt; font-weight: 700; }
 QLabel#sidebarFoot { color: #D7E6DA; font-size: 8pt; padding-top: 10px; }
 QLabel#lblEncabezado { color: #0E4A45; font-size: 19pt; font-weight: 700; }
 QLabel#lblSubEncabezado { color: #56876A; font-size: 9pt; }
@@ -80,7 +80,7 @@ QFrame#placeholderCedulas, QFrame#placeholderReportes {
 QFrame#cardTrabajadores { border-left: 4px solid #359645; }
 QFrame#cardCursos { border-left: 4px solid #006C67; }
 QFrame#cardInscripciones { border-left: 4px solid #2D3D91; }
-QLabel#labelTrabajadores, QLabel#labelCursos, QLabel#labelInscripciones { color: #355443; font-size: 9pt; font-weight: 600; }
+QLabel#labelTrabajadores, QLabel#labelCursos, QLabel#labelInscripciones { color: #355443; font-size: 9pt; font-weight: 700; }
 QLabel#valorTrabajadores, QLabel#valorCursos, QLabel#valorInscripciones { color: #0E4A45; font-size: 24pt; font-weight: 700; }
 QLabel#captionTrabajadores, QLabel#captionCursos, QLabel#captionInscripciones { color: #56876A; font-size: 8.5pt; }
 QLabel#tituloProximos, QLabel#accesosTitulo, QLabel#tituloListadoTrab,
@@ -122,14 +122,14 @@ QLabel#labFicha, QLabel#labNombre, QLabel#labPuesto, QLabel#labDepartamento,
 QLabel#lblCursoNombre, QLabel#lblCursoTipo, QLabel#lblCursoModalidad,
 QLabel#lblCursoInicio, QLabel#lblCursoFin, QLabel#lblCursoEstado,
 QLabel#lblCursoLugar, QLabel#lblCursoEnlaceVirtual, QLabel#lblCursoInstructor,
-QLabel#lblTrabSel, QLabel#lblCursoSel { color: #355443; font-weight: 600; font-size: 9pt; }
+QLabel#lblTrabSel, QLabel#lblCursoSel { color: #355443; font-weight: 700; font-size: 9pt; }
 QPushButton {
     border: 1px solid #CADDD0;
     border-radius: 9px;
     padding: 10px 14px;
     background-color: #F0F5F1;
     color: #0E4A45;
-    font-weight: 600;
+    font-weight: 700;
 }
 QPushButton:hover { background-color: #DCE8DF; }
 QPushButton:pressed { background-color: #B5CD9D; }
@@ -279,7 +279,7 @@ QLabel#lblNotaEstadoEvento {
 QLabel#lblTituloHorasCalculadas {
     color: #355443;
     font-size: 9pt;
-    font-weight: 600;
+    font-weight: 700;
 }
 QLabel#lblHorasCalculadas {
     background: #EEF3EF;
@@ -294,8 +294,8 @@ QFrame#barraLateral { background-color: #0E4A45; border: 0px; }
 QLabel#brandInitial { background: transparent; border: 0px; border-radius: 0px; padding: 0px; }
 QFrame#panelPerfilSesion { background: transparent; border: none; }
 QLabel#lblAvatarUsuario { background: transparent; }
-QLabel#lblUsuarioSesion { color: #FFFFFF; font-weight: 600; font-size: 9pt; qproperty-alignment: AlignHCenter; }
-QPushButton#btnCerrarSesion { background: transparent; color: #FFFFFF; border: none; text-align: left; padding: 13px 9px; font-weight: 600; }
+QLabel#lblUsuarioSesion { color: #FFFFFF; font-weight: 700; font-size: 9pt; qproperty-alignment: AlignHCenter; }
+QPushButton#btnCerrarSesion { background: transparent; color: #FFFFFF; border: none; text-align: left; padding: 13px 9px; font-weight: 700; }
 QPushButton#btnCerrarSesion:hover { background-color: #006C67; }
 QLabel#lblHomeHeader { font-size: 15pt; font-weight: 700; color: #0D4C45; }
 QComboBox#cmbAnioInicio { min-width: 100px; max-width: 120px; background: white; color: #153F38; border: 1px solid #B8CCBE; border-radius: 7px; padding: 7px 12px; }
@@ -311,7 +311,7 @@ QFrame#cardBajas { background-color: #8E9E8F; }
 QLabel#labelCursos, QLabel#labelInscripciones, QLabel#labelBajas { color: #FFFFFF; font-weight: 700; font-size: 9pt; qproperty-alignment: AlignHCenter; }
 QLabel#valorCursos, QLabel#valorInscripciones, QLabel#valorBajas { color: #FFFFFF; font-weight: 700; font-size: 23pt; }
 QFrame#panelProximos { background: transparent; border: none; }
-QLabel#tituloProximos { color: #234F47; font-weight: 600; font-size: 11pt; }
+QLabel#tituloProximos { color: #234F47; font-weight: 700; font-size: 11pt; }
 QLabel#subProximos { color: #729488; font-size: 9pt; }
 QTableWidget#tablaProximosCursos { background: #FFFFFF; alternate-background-color: #F5F8F6; border: 1px solid #E0E9E2; border-radius: 7px; }
 QTableWidget#tablaProximosCursos QHeaderView::section { background: #DCEAE1; color: #0D4A44; padding: 10px 8px; font-weight: 700; font-size: 9pt; }
@@ -361,7 +361,7 @@ QLabel#heroDescription { font-size: 12pt; color: #355443; }
 QLabel#lblIlustracionTrabajador { background-color: transparent; border: none; padding: 0px; }
 QPushButton#btnCerrarSesion {
   color: #FFFFFF; background-color: transparent; border: none;
-  font-weight: 600; font-size: 10pt; border-radius: 7px;
+  font-weight: 700; font-size: 10pt; border-radius: 7px;
   text-align: left; padding: 8px 12px; min-height: 32px;
 }
 QPushButton#btnCerrarSesion:hover { background-color: #006C67; }
@@ -464,7 +464,7 @@ QLabel#lblTituloSelectorEventos {
     border: 1px solid #BDD5C0;
     border-radius: 16px;
     font-size: 22px;
-    font-weight: 800;
+    font-weight: 700;
     padding: 22px 25px;
     min-height: 85px;
 }
@@ -483,7 +483,7 @@ QPushButton#btnEventosCancelados {
     padding: 20px 12px;
     min-height: 185px;
     font-size: 18px;
-    font-weight: 750;
+    font-weight: 700;
     text-align: center;
 }
 QPushButton#btnAbrirRegistroEventos {
@@ -512,3 +512,311 @@ QLabel#lblEstadoConsultaEventos {
     font-size: 12px;
     padding: 3px 5px;
 }
+
+
+/* EVENTOS_V17_ESTILO_UNIFICADO */
+/* Esta sección modifica solo Eventos. No modifica imágenes ni controles de Inicio. */
+QWidget#paginaSeleccionEventos,
+QWidget#paginaListadoEventos,
+QWidget#paginaFormularioEventos { background-color: #F5F8F6; }
+QLabel#titleCursos {
+    color: #111C1C; font-family: "Rockwell"; font-size: 27px;
+    font-weight: 700; padding: 2px 0px 1px 0px; min-height: 34px;
+}
+QFrame#bannerSelectorEventos {
+    background-color: #2B6862; border-radius: 17px;
+    min-height: 94px; max-height: 110px; border: none;
+}
+QFrame#bannerSelectorEventos QLabel#lblTituloSelectorEventos {
+    background: transparent; border: none; padding: 0px;
+    color: #FFFFFF; font-family: "Rockwell"; font-size: 21px;
+    font-weight: 700; min-height: 24px; margin: 0px;
+}
+QLabel#lblPizarronEventos { background: transparent; border: none; }
+QPushButton#btnAbrirRegistroEventos,
+QPushButton#btnEventosCumplidos,
+QPushButton#btnAbrirListadoEventos,
+QPushButton#btnEventosCancelados {
+    border: 2px solid #174D4B; border-radius: 21px;
+    min-height: 168px; color: white; padding: 0px;
+}
+QPushButton#btnAbrirRegistroEventos {
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #15716D,stop:1 #31BFD8);
+}
+QPushButton#btnEventosCumplidos {
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #09605A,stop:1 #27CA75);
+}
+QPushButton#btnAbrirListadoEventos {
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #B74406,stop:1 #E6C51C);
+}
+QPushButton#btnEventosCancelados {
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #C30835,stop:1 #FDA07A);
+}
+QPushButton#btnAbrirRegistroEventos:hover,
+QPushButton#btnEventosCumplidos:hover,
+QPushButton#btnAbrirListadoEventos:hover,
+QPushButton#btnEventosCancelados:hover {
+    border-color: #104C49;
+}
+QPushButton#btnAbrirRegistroEventos QLabel,
+QPushButton#btnEventosCumplidos QLabel,
+QPushButton#btnAbrirListadoEventos QLabel,
+QPushButton#btnEventosCancelados QLabel {
+    background: transparent; border: none; color: white;
+    font-family: "Rockwell"; font-size: 19px; font-weight: 700;
+    padding: 0px;
+}
+QPushButton#btnAbrirRegistroEventos QLabel#lblCardCrearIcono,
+QPushButton#btnEventosCumplidos QLabel#lblCardConsultarIcono {
+    min-height: 76px;
+}
+QFrame#panelVisual1, QFrame#panelVisual2, QFrame#panelVisual3 {
+    background-color: #DAE7DF; border: none; border-radius: 12px;
+}
+QLabel#lblTitulopaginaPasoGeneral, QLabel#lblTitulopaginaPasoFechas,
+QLabel#lblTitulopaginaPasoClasificacion {
+    color: #154E4A; font-family: "Rockwell"; font-size: 25px;
+    font-weight: 700; padding: 0px; background: transparent;
+}
+QLabel#lblPasoPalabra1, QLabel#lblPasoPalabra2, QLabel#lblPasoPalabra3 {
+    font-family: "Rockwell"; color: #15534D;
+    font-size: 24px; background: transparent;
+}
+QLabel#lblPasoNumero1, QLabel#lblPasoNumero2, QLabel#lblPasoNumero3 {
+    font-family: "Rockwell"; color: #0C5750;
+    font-size: 90px; font-weight: 700; background: transparent;
+}
+QLabel#lblTituloFormularioEventos, QLabel#lblCabeceraListadoEventos {
+    font-family: "Rockwell"; color: #0F514B;
+    font-size: 28px; font-weight: 700;
+}
+QPushButton#btnVolverInicioFormularioEventos,
+QPushButton#btnVolverInicioListadoEventos {
+    font-family: "Rockwell"; color: #FFFFFF;
+    background-color: #27645E; border-radius: 18px;
+    padding: 9px 16px; min-height: 30px; max-width: 145px;
+}
+QLabel#lblProgresoEventos {
+    font-family: "Rockwell"; color: #186B5F;
+    font-size: 14px; font-weight: 700;
+}
+QWidget#paginaPasoVistaPrevia QLabel,
+QLabel#lblEstadoConsultaEventos,
+QLabel#tituloListadoCursos {
+    font-family: "Rockwell"; color: #165B53;
+}
+QFrame#panelListadoCursos {
+    background-color: #FFFFFF; border: 1px solid #D3E5D9;
+    border-radius: 12px;
+}
+
+/* ============================================================
+   CORRECCIÓN: FONDOS DE LOS FORMULARIOS DE EVENTOS
+   Mantiene la paleta institucional y la tipografía Rockwell.
+   ============================================================ */
+
+/* Páginas del formulario por fases */
+QWidget#paginaPasoGeneral,
+QWidget#paginaPasoFechas,
+QWidget#paginaPasoClasificacion {
+    background-color: #F5F8F6;
+}
+
+/* Paneles visuales: fondo verde claro en lugar de negro */
+QFrame#panelVisual1,
+QFrame#panelVisual2,
+QFrame#panelVisual3 {
+    background-color: #DAE7DF;
+    border: none;
+    border-radius: 12px;
+}
+
+/* Áreas desplazables y contenido */
+QScrollArea#scrollpaginaPasoGeneral,
+QScrollArea#scrollpaginaPasoFechas,
+QScrollArea#scrollpaginaPasoClasificacion,
+QWidget#contenidopaginaPasoGeneral,
+QWidget#contenidopaginaPasoFechas,
+QWidget#contenidopaginaPasoClasificacion {
+    background-color: #DAE7DF;
+    border: none;
+}
+
+/* Viewports de las áreas desplazables */
+QScrollArea#scrollpaginaPasoGeneral QWidget#qt_scrollarea_viewport,
+QScrollArea#scrollpaginaPasoFechas QWidget#qt_scrollarea_viewport,
+QScrollArea#scrollpaginaPasoClasificacion QWidget#qt_scrollarea_viewport {
+    background-color: #DAE7DF;
+    border: none;
+}
+
+/* Etiquetas de cada formulario */
+QWidget#contenidopaginaPasoGeneral QLabel,
+QWidget#contenidopaginaPasoFechas QLabel,
+QWidget#contenidopaginaPasoClasificacion QLabel {
+    color: #104E49;
+    background-color: transparent;
+    font-family: "Rockwell";
+}
+
+/* Contenedores de los campos */
+QFrame#campoEventoNombre,
+QFrame#campoEventoClave,
+QFrame#campoEventoInstructor,
+QFrame#campoEventoFechaInicio,
+QFrame#campoEventoFechaFin,
+QFrame#campoEventoHoraInicio,
+QFrame#campoEventoHoraFin,
+QFrame#campoEventoDuracion,
+QFrame#campoEventoHorasCalculadas,
+QFrame#campoEventoTipo,
+QFrame#campoEventoClasificacion,
+QFrame#campoEventoModalidad,
+QFrame#campoEventoLugar,
+QFrame#campoEventoEnlace,
+QFrame#campoEventoEstado {
+    background-color: transparent;
+    border: none;
+}
+
+
+/* V2.1 · Buscador exacto en las vistas de consulta de eventos */
+QFrame#panelBusquedaIdEvento {
+    background-color: #E6F0E5;
+    border: 1px solid #BDD5C0;
+    border-radius: 10px;
+}
+QLabel#lblBuscarIdEvento {
+    color: #0E4A45;
+    background-color: transparent;
+    font-family: "Rockwell";
+    font-weight: 700;
+    font-size: 10pt;
+}
+QLineEdit#txtBuscarIdEvento {
+    background: #FFFFFF;
+    color: #0E4A45;
+    font-family: "Rockwell";
+    font-size: 10pt;
+}
+QPushButton#btnBuscarIdEvento {
+    background-color: #006C67;
+    color: white;
+    border: 1px solid #006C67;
+    font-family: "Rockwell";
+    font-weight: 700;
+}
+QPushButton#btnBuscarIdEvento:hover { background-color: #0E4A45; }
+QPushButton#btnLimpiarIdEvento {
+    background-color: #FFFFFF;
+    color: #0E4A45;
+    border: 1px solid #BDD5C0;
+    font-family: "Rockwell";
+    font-weight: 700;
+}
+QPushButton#btnLimpiarIdEvento:hover { background-color: #DCE8DF; }
+
+
+/* v2.4: etiquetas legibles en el formulario de usuarios (sin reubicar botones). */
+QGroupBox#grupoUsuarios {
+    margin-top: 18px;
+    padding-top: 12px;
+}
+QLabel#lblUsuariosCampo0, QLabel#lblUsuariosCampo1,
+QLabel#lblUsuariosCampo2, QLabel#lblUsuariosCampo3 {
+    color: #0E4A45;
+    background-color: transparent;
+    font-family: "Rockwell";
+    font-weight: bold;
+    font-size: 11pt;
+    min-height: 23px;
+}
+QLabel#lblCardModificarIcono, QLabel#lblCardCanceladosIcono {
+    background: transparent; border: none; padding: 0px;
+    min-height: 76px;
+}
+
+
+/* Módulo Excel v2.6: solo estos nuevos controles; no afecta Eventos. */
+QWidget#tabImportarExcel { background-color: #F5F8F6; }
+QLabel#titleImportarExcel { color: #0E4A45; font-family: "Rockwell"; font-size: 20pt; font-weight: bold; }
+QLabel#descImportarExcel { color: #56876A; font-size: 10pt; }
+QFrame#panelImportarExcel { background-color: #FFFFFF; border: 1px solid #DCE8DF; border-radius: 13px; }
+QLabel#lblImportarInstruccion { color: #0E4A45; font-weight: bold; font-size: 10pt; background: transparent; }
+QLabel#lblImportarRuta { color: #355443; background: transparent; }
+QLabel#lblImportarResumen { color: #006C67; font-weight: bold; background: transparent; }
+QLabel#lblImportarAdvertencia { color: #56876A; font-size: 9pt; }
+QPushButton#btnImportarPlantilla, QPushButton#btnImportarElegirExcel,
+QPushButton#btnImportarRevisar, QPushButton#btnImportarConfirmar {
+ background-color: #E6F0E8; color: #0E4A45; border: 1px solid #B5CD9D;
+ border-radius: 10px; font-family: "Rockwell"; font-size: 10pt; font-weight: bold; padding: 9px;
+}
+QPushButton#btnImportarElegirExcel, QPushButton#btnImportarConfirmar {
+ background-color: #006C67; border-color: #006C67; color: white;
+}
+QPushButton#btnImportarConfirmar:disabled { background-color: #CEDDD3; border-color: #CEDDD3; color: #6A8074; }
+QPushButton#btnImportarPlantilla:hover, QPushButton#btnImportarRevisar:hover { background-color: #D9EADF; }
+QPushButton#btnImportarElegirExcel:hover, QPushButton#btnImportarConfirmar:hover:enabled { background-color: #0E4A45; }
+QTableWidget#tablaImportacionExcel { background-color: #FFFFFF; color: #183C35; border: 1px solid #DCE8DF; border-radius: 9px; }
+QTableWidget#tablaImportacionExcel::item { padding: 5px; }
+QTableWidget#tablaImportacionExcel QHeaderView::section { background-color: #DCE8DF; color: #0E4A45; font-weight: bold; padding: 10px; }
+
+
+/* =============================================================
+   TRABAJADORES V2.7 — MENÚ DE CUATRO TARJETAS (COMO EVENTOS)
+   No cambia la apariencia ni los iconos de los demás módulos.
+   ============================================================= */
+QWidget#paginaMenuTrabajadores, QWidget#paginaGestionTrabajadores {
+    background-color: #F5F8F6;
+}
+QLabel#titleTrabajadores {
+    color: #111C1C; font-family: "Rockwell";
+    font-size: 27px; font-weight: 700; padding: 2px 0 1px 0; min-height: 34px;
+}
+QFrame#bannerMenuTrabajadores {
+    background-color: #2B6862; border: none;
+    border-radius: 17px; min-height: 94px; max-height: 110px;
+}
+QLabel#lblBannerMenuTrabajadores {
+    background: transparent; color: #FFFFFF; border: none;
+    font-family: "Rockwell"; font-size: 21px; font-weight: 700;
+}
+QLabel#lblIconoBannerTrabajadores {background: transparent; border: none;}
+QPushButton#btnTrabRegistrarMenu, QPushButton#btnTrabConsultarMenu,
+QPushButton#btnTrabModificarMenu, QPushButton#btnTrabBajasMenu {
+    color: white; border: 2px solid #174D4B; border-radius: 21px;
+    min-height: 168px; padding: 0px; font-family: "Rockwell";
+}
+QPushButton#btnTrabRegistrarMenu {
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #15716D,stop:1 #31BFD8);
+}
+QPushButton#btnTrabConsultarMenu {
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #09605A,stop:1 #27CA75);
+}
+QPushButton#btnTrabModificarMenu {
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #B74406,stop:1 #E6C51C);
+}
+QPushButton#btnTrabBajasMenu {
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #C30835,stop:1 #FDA07A);
+}
+QPushButton#btnTrabRegistrarMenu:hover, QPushButton#btnTrabConsultarMenu:hover,
+QPushButton#btnTrabModificarMenu:hover, QPushButton#btnTrabBajasMenu:hover {
+    border-color: #104C49;
+}
+QPushButton#btnTrabRegistrarMenu QLabel, QPushButton#btnTrabConsultarMenu QLabel,
+QPushButton#btnTrabModificarMenu QLabel, QPushButton#btnTrabBajasMenu QLabel {
+    background: transparent; border: none; color: #FFFFFF;
+    font-family: "Rockwell"; font-size: 19px; font-weight: 700; padding: 0;
+}
+QLabel#lblTituloGestionTrabajadores {
+    color: #0E4A45; font-family: "Rockwell"; font-size: 24px; font-weight: 700;
+}
+QLabel#lblAyudaGestionTrabajadores {
+    color: #56876A; font-family: "Rockwell"; font-size: 12px;
+}
+QPushButton#btnVolverMenuTrabajadores {
+    background-color: #2B6862; color: #FFFFFF; border: none;
+    border-radius: 13px; font-family: "Rockwell"; font-weight: 700;
+    min-height: 43px;
+}
+QPushButton#btnVolverMenuTrabajadores:hover { background-color: #104E49; }

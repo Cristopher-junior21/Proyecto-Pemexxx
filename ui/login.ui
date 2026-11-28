@@ -2,6 +2,12 @@
 <ui version="4.0">
  <class>DialogoLogin</class>
  <widget class="QDialog" name="DialogoLogin">
+  <property name="font">
+   <font>
+    <family>Rockwell</family>
+    <pointsize>10</pointsize>
+   </font>
+  </property>
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -307,8 +313,8 @@
         </property>
         <property name="font">
          <font>
-          <family>Rockwell Extra Bold</family>
-         </font>
+          <family>Rockwell</family>
+         <bold>true</bold></font>
         </property>
         <property name="text">
          <string>Iniciar sesión</string>

@@ -75,11 +75,27 @@ def rango_se_cruza(inicio1, fin1, inicio2, fin2):
     return inicio1 <= fin2 and fin1 >= inicio2
 
 
+# Matriz de autorización de la aplicación. Nunca depender solo de ocultar botones.
+# - CAPTURA no puede acceder a Reportes ni Usuarios.
+# - CONSULTA solo puede leer listados y exportar reportes, sin cambios en BD.
+PERMISOS_POR_ROL = {
+    'ADMIN': frozenset({'consulta', 'captura', 'cedula', 'reporte', 'admin'}),
+    'CAPTURA': frozenset({'consulta', 'captura', 'cedula'}),
+    'CONSULTA': frozenset({'consulta', 'reporte'}),
+}
+
+# Los nombres coinciden con las páginas de PAGINAS en logica/sistema.py.
+MODULOS_POR_ROL = {
+    'ADMIN': frozenset({'Inicio', 'Trabajadores', 'Cursos', 'Inscripciones',
+                        'Cedulas', 'Reportes', 'Usuarios', 'ImportarExcel'}),
+    'CAPTURA': frozenset({'Inicio', 'Trabajadores', 'Cursos', 'Inscripciones', 'Cedulas', 'ImportarExcel'}),
+    'CONSULTA': frozenset({'Inicio', 'Trabajadores', 'Cursos', 'Inscripciones', 'Reportes'}),
+}
+
+
 def tiene_permiso(rol, operacion):
-    if rol == 'ADMIN':
-        return True
-    if operacion in ('consulta', 'reporte'):
-        return rol in ('CAPTURA', 'CONSULTA')
-    if operacion in ('captura', 'cedula'):
-        return rol == 'CAPTURA'
-    return False
+    return operacion in PERMISOS_POR_ROL.get(rol, frozenset())
+
+
+def puede_abrir_modulo(rol, nombre_modulo):
+    return nombre_modulo in MODULOS_POR_ROL.get(rol, frozenset())

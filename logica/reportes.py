@@ -6,10 +6,13 @@ from PySide6.QtGui import QPixmap,QPainter,QColor,QFont
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFileDialog,QMessageBox
 from database import conexion as db
+from logica.reglas import tiene_permiso
 
 
 class ReportesMixin:
     def preparar_reportes(self):
+        if not tiene_permiso(self.usuario['rol'], 'reporte'):
+            return
         for n,opciones in (
           ('cmbReporteTipo',[('Todos',None)]),
           ('cmbReporteModalidad',[('Todas',None),('Presencial','PRESENCIAL'),('En línea','EN_LINEA')]),
@@ -31,12 +34,16 @@ class ReportesMixin:
         self._w('lblGraficoReportes').setScaledContents(True)
 
     def limpiar_filtros_reporte(self):
+        if not tiene_permiso(self.usuario['rol'], 'reporte'):
+            return
         for n in ('cmbReporteTipo','cmbReporteModalidad','cmbReporteClasificacion','cmbReporteEstado'):
             self._w(n).setCurrentIndex(0)
         self._w('cmbReporteAnio').setCurrentIndex(max(0,self._w('cmbReporteAnio').findData(self.anio)))
         self.generar_reporte()
 
     def generar_reporte(self):
+        if not tiene_permiso(self.usuario['rol'], 'reporte'):
+            return
         anio=self._w('cmbReporteAnio').currentData() or self.anio
         tipo=self._w('cmbReporteTipo').currentData()
         modalidad=self._w('cmbReporteModalidad').currentData()
@@ -68,7 +75,7 @@ class ReportesMixin:
         """Gráfico simple QPainter, sin dependencias de librerías externas."""
         pix=QPixmap(830,220);pix.fill(QColor('#FFFFFF'))
         p=QPainter(pix); p.setRenderHint(QPainter.Antialiasing)
-        p.setFont(QFont('Segoe UI',11))
+        p.setFont(QFont('Rockwell', 11))
         agrupar=self._w('cmbReporteAgrupar').currentData() or 'tipo'
         conteos=Counter((r.get(agrupar) or 'Sin clasificar') for r in self.datos_reporte)
         elementos=sorted(conteos.items(),key=lambda x:x[0])

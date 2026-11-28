@@ -35,6 +35,7 @@ class DialogoLogin:
         self._error = self.dialogo.findChild(QLabel, 'lblError')
         self._recuperar = self.dialogo.findChild(QPushButton, 'btnRecuperar')
         self._ver = self.dialogo.findChild(QToolButton, 'btnMostrarClave')
+        self._nombre.setPlaceholderText('Ficha de 5 dígitos o usuario existente')
         self._clave.setEchoMode(QLineEdit.Password)
         self._ver.setText('')
         self._ver.setIconSize(QSize(22, 22))
@@ -86,7 +87,10 @@ class DialogoLogin:
         self.dialogo.accept()
 
     def recuperar_contrasena(self):
-        ventana = DialogoRecuperacion(self._nombre.text().strip())
+        cuenta = self._nombre.text().strip()
+        if len(cuenta) == 5 and cuenta.isascii() and cuenta.isdigit():
+            cuenta = 'F-' + cuenta
+        ventana = DialogoRecuperacion(cuenta)
         if ventana.ejecutar():
             self._nombre.setText(ventana.nombre.text().strip())
             self._clave.clear()

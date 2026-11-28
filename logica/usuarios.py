@@ -3,6 +3,7 @@ from pathlib import Path
 from datetime import datetime
 from tempfile import NamedTemporaryFile
 import os
+import re
 import shutil
 import subprocess
 import mysql.connector
@@ -14,6 +15,7 @@ from database import conexion as db
 class UsuariosMixin:
     def cargar_roles(self):
         cb=self._w('cmbUsuarioRol'); cb.clear()
+        cb.addItem('Selecciona un rol', None)
         for r in db.fetchall('SELECT id,codigo,nombre FROM roles ORDER BY id'):
             cb.addItem(r['nombre'],r['id'])
 
@@ -28,19 +30,30 @@ class UsuariosMixin:
     def crear_usuario(self):
         if not self._requiere('admin'):return
         nombre=self._w('txtUsuarioNombre').text().strip()
-        cuenta=self._w('txtUsuarioLogin').text().strip()
+        ficha=self._w('txtUsuarioLogin').text().strip()
         password=self._w('txtUsuarioClave').text()
         rol=self._w('cmbUsuarioRol').currentData()
-        if not nombre or not cuenta or not rol:
-            raise ValueError('Completa nombre, cuenta y rol.')
-        if len(password)<12:raise ValueError('La contraseña debe tener al menos 12 caracteres.')
-        if len(nombre)>160 or len(cuenta)>60:raise ValueError('Nombre o usuario demasiado largo.')
+        if not nombre or not ficha or not rol:
+            raise ValueError('Completa nombre, ficha y rol.')
+        if re.fullmatch(r'[0-9]{5}',ficha) is None:
+            raise ValueError('La ficha debe tener exactamente cinco dígitos.')
+        if len(password)<12:
+            raise ValueError('La contraseña debe tener al menos 12 caracteres.')
+        if len(nombre)>160:
+            raise ValueError('Nombre demasiado largo (máximo 160 caracteres).')
+        # Compatibilidad: no alteramos columnas de MySQL ni cuentas anteriores.
+        # Los nuevos usuarios se autentican con su ficha F-#####.
+        cuenta='F-'+ficha
+        if db.fetchall('''SELECT id FROM usuarios
+                          WHERE nombre_usuario IN (%s,%s) LIMIT 1''',
+                       (cuenta,ficha)):
+            raise ValueError('La ficha ya está registrada. Utiliza otra.')
         db.execute('''INSERT INTO usuarios(nombre_completo,nombre_usuario,password_hash,rol_id,activo)
            VALUES(%s,%s,%s,%s,1)''',(nombre,cuenta,PasswordHasher().hash(password),rol))
         for nm in ('txtUsuarioNombre','txtUsuarioLogin','txtUsuarioClave'):
             self._w(nm).clear()
         self.cargar_usuarios()
-        QMessageBox.information(self.ui,'Usuario creado','Cuenta creada con contraseña protegida.')
+        QMessageBox.information(self.ui,'Usuario creado',f'Cuenta {cuenta} creada con contraseña protegida.')
 
     def estado_usuario(self,activo):
         if not self._requiere('admin'):return

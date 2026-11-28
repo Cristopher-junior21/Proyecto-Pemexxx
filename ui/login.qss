@@ -1,5 +1,5 @@
 /* SOLO inicio de sesión; no afecta los módulos de la aplicación. */
-QDialog { background: white; color: #16443F; font-family: "Bahnschrift", "Segoe UI", "Arial"; font-size: 10pt; }
+QDialog { background: white; color: #16443F; font-family: "Rockwell"; font-size: 10pt; }
 QFrame#panelMarca { background: #0D4842; }
 QFrame#panelAcceso { background: #FFFFFF; }
 QLabel#logoLogin { background: transparent; background-color: transparent; border: 0px; border-radius: 0px; padding: 0px; }

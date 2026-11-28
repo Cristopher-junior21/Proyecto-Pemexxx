@@ -12,9 +12,10 @@ from PySide6.QtWidgets import (QAbstractItemView, QHeaderView, QMessageBox,
                               QListView, QStyleFactory, QStyledItemDelegate,
                               QGraphicsDropShadowEffect)
 from database import conexion as db
-from logica.reglas import (tiene_permiso, validar_clave_evento,
+from logica.reglas import (tiene_permiso, puede_abrir_modulo, validar_clave_evento,
                           validar_duracion, calcular_horas_programadas)
 from logica.identidad_visual import aplicar_marca
+from logica.estilo_eventos import configurar_presentacion_eventos
 from PySide6.QtGui import QPixmap, QColor, QPalette, QIcon
 from logica.trabajadores import TrabajadoresMixin
 from logica.cursos import CursosMixin
@@ -23,6 +24,8 @@ from logica.cedulas import CedulasMixin
 from logica.reportes import ReportesMixin
 from logica.usuarios import UsuariosMixin
 from logica.tablas_ui import instalar_ajustador, reajustar_tabla, CONFIGURACION
+from logica.importacion_ui import ImportacionExcelMixin
+from logica.navegacion_trabajadores import configurar_vistas_trabajadores, mostrar_vista_trabajadores, al_seleccionar_trabajador
 
 BASE_DIR=Path(__file__).resolve().parent.parent
 PAGINAS=(
@@ -33,6 +36,7 @@ PAGINAS=(
  ('Cedulas','Cédulas','Registro de información del trabajador'),
  ('Reportes','Reportes','Filtros, visualizaciones y exportación'),
  ('Usuarios','Usuarios','Administración de cuentas y respaldos'),
+ ('ImportarExcel','Importar Excel','Carga masiva de trabajadores y eventos'),
 )
 
 
@@ -104,7 +108,7 @@ class ProtegerCierrePrincipal(QObject):
 
 
 class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
-                          CedulasMixin,ReportesMixin,UsuariosMixin):
+                          CedulasMixin,ReportesMixin,UsuariosMixin,ImportacionExcelMixin):
     def __init__(self,usuario):
         self.usuario=usuario
         if usuario['rol'] not in ('ADMIN','CAPTURA','CONSULTA'):
@@ -118,6 +122,7 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         aplicar_marca(self.ui, 'principal')
         self._configurar_marca_inicio()
         self.trabajador_id=None;self.curso_id=None
+        self._filtro_id_evento = None  # Clave visible exacta de 8 dígitos
         self._firmas={}
         self._ultima_pagina=0
         self._ultimo_anio_real=self.anio
@@ -126,11 +131,17 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         self._preparar_anios()
         self._configurar_eventos()
         self._preparar_flujo_eventos()
+        configurar_presentacion_eventos(self)
         self._preparar_navegacion()
-        self._safe(self.preparar_reportes)
+        self._configurar_importacion_excel()
+        if tiene_permiso(self.usuario['rol'], 'reporte'):
+            self._safe(self.preparar_reportes)
         self._configurar_desplegables()
         self._aplicar_sombras_panel()
         self._aplicar_permisos()
+        configurar_vistas_trabajadores(self)
+        from logica.iconos_botones import aplicar_iconos_a_ventana
+        aplicar_iconos_a_ventana(self.ui)
         if self.usuario['rol']=='ADMIN':self.cargar_roles()
         self._guardar_firma_formulario('usuario')
         self._guardar_firma_formulario('inscripcion')
@@ -338,7 +349,13 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         finally:tabla.blockSignals(False)
 
     def _sincronizar_estados(self):
-        """Actualización en BD al abrir/refrescar; requiere servidor en hora local correcta."""
+        """Actualiza estados solo en perfiles con permiso de escritura.
+
+        El perfil CONSULTA no ejecuta ningún UPDATE al abrir, refrescar o
+        esperar con el programa abierto.
+        """
+        if not tiene_permiso(self.usuario['rol'], 'captura'):
+            return
         db.execute("""UPDATE cursos SET estado=CASE
             WHEN NOW() < TIMESTAMP(fecha_inicio,COALESCE(hora_inicio,'00:00:00'))
               THEN 'PROGRAMADO'
@@ -359,6 +376,8 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
 
     def _safe(self,fn):
         try:return fn()
+        except PermissionError as exc:
+            QMessageBox.warning(self.ui, 'Acceso restringido', str(exc))
         except ValueError as exc:
             QMessageBox.warning(self.ui,'Revisa los datos',str(exc))
         except mysql.connector.Error as exc:
@@ -396,7 +415,7 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         self._tabla('tablaInscripciones',['ID','Ficha','Trabajador','Evento','Registro','Estado'])
         self._tabla('tablaReportes',['ID','Clave','Evento','Tipo','Modalidad','Clasificación',
                     'Inicio','Estado','Inscritos'])
-        self._tabla('tablaUsuarios',['ID','Nombre','Usuario','Rol','Estado'])
+        self._tabla('tablaUsuarios',['ID','Nombre','Ficha / usuario','Rol','Estado'])
         CONFIGURACION['tablaProximosCursos']={0:(12,100),1:(36,240),2:(18,130),3:(18,130),4:(16,120)}
         self._tabla('tablaProximosCursos',['ID','Nombre del evento','Fecha de inicio','Fecha término','Modalidad'],oculta_id=False)
 
@@ -478,14 +497,14 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         self.ui.statusBar().hide()
         # El nombre del módulo ya aparece en el encabezado común.
         for titulo in ('titleTrabajadores','titleCursos','titleInscripciones',
-                       'titleCedulas','titleReportes','titleUsuarios'):
+                       'titleCedulas','titleReportes','titleUsuarios','titleImportarExcel'):
             self._w(titulo).hide()
         self._actualizar_fecha_actual()
         for i,(nombre,_,_) in enumerate(PAGINAS):
             boton=self._w('btnNav'+nombre)
             boton.setProperty('nav',True)
             boton.style().unpolish(boton);boton.style().polish(boton)
-            boton.clicked.connect(lambda checked=False,j=i:tab.setCurrentIndex(j))
+            boton.clicked.connect(lambda checked=False,j=i:self._abrir_modulo_autorizado(j))
         tab.currentChanged.connect(self._pagina_cambiada)
         self._w('btnRefrescarPanel').clicked.connect(lambda:self._safe(self.actualizar_todo))
         self._w('btnRefrescarPanelHome').clicked.connect(lambda:self._safe(self._refrescar_panel_inicio))
@@ -493,9 +512,30 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         self._w('lblTituloAnio').setText(f'Sistema de Capacitación Cangrejera — {self.anio}')
         self.ui.setWindowTitle(f'Sistema de Capacitación Cangrejera — {self.anio}')
 
+    def _abrir_modulo_autorizado(self, indice):
+        """Comprueba el permiso incluso si se dispara una navegación indirecta."""
+        if not (0 <= indice < len(PAGINAS)):
+            return
+        if not puede_abrir_modulo(self.usuario['rol'], PAGINAS[indice][0]):
+            QMessageBox.warning(self.ui, 'Acceso restringido',
+                                'Tu perfil no tiene acceso a este módulo.')
+            return
+        self._w('tabsPrincipal').setCurrentIndex(indice)
+
     def _pagina_cambiada(self,indice):
         if not (0<=indice<len(PAGINAS)):return
         anterior=self._ultima_pagina
+        if not puede_abrir_modulo(self.usuario['rol'], PAGINAS[indice][0]):
+            tabs = self._w('tabsPrincipal')
+            tabs.blockSignals(True)
+            try:
+                tabs.setCurrentIndex(anterior if puede_abrir_modulo(
+                    self.usuario['rol'], PAGINAS[anterior][0]) else 0)
+            finally:
+                tabs.blockSignals(False)
+            QMessageBox.warning(self.ui, 'Acceso restringido',
+                                'Tu perfil no tiene permiso para abrir este módulo.')
+            return
         if indice!=anterior and not self._descartar_cambios_pagina(anterior):
             tab=self._w('tabsPrincipal')
             tab.blockSignals(True);tab.setCurrentIndex(anterior);tab.blockSignals(False)
@@ -503,12 +543,25 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         self._ultima_pagina=indice
         if indice==2 and anterior!=2:
             self._mostrar_flujo_eventos('inicio')
+        if indice==1 and anterior!=1:
+            mostrar_vista_trabajadores(self, 'menu', confirmar=False)
         for i,(name,_,_) in enumerate(PAGINAS):
             self._w('btnNav'+name).setChecked(i==indice)
         # El dashboard tiene encabezado propio; otros módulos conservan su diseño actual.
-        self._w('topBar').setVisible(indice!=0)
+        # El encabezado compartido y sus controles solo pertenecen a Inicio.
+        # Inicio ya tiene su propia barra con fecha, año y Actualizar.
+        self._w('topBar').hide()
         for n in ('lblAnioActivo','cmbAnioActivo','lblTituloAnio'):
-            self._w(n).setVisible(indice!=0)
+            self._w(n).hide()
+        # Cada módulo conserva solo su encabezado propio; Eventos muestra su año.
+        for nombre in ('titleTrabajadores','titleCursos','titleInscripciones',
+                       'titleCedulas','titleReportes','titleUsuarios','titleImportarExcel'):
+            self._w(nombre).setVisible(indice == {
+                'titleTrabajadores':1, 'titleCursos':2, 'titleInscripciones':3,
+                'titleCedulas':4, 'titleReportes':5, 'titleUsuarios':6,
+                'titleImportarExcel':7,
+            }[nombre])
+        self._w('titleCursos').setText(f'Eventos {self.anio}')
         self._w('lblEncabezado').setText(f'{PAGINAS[indice][1]} · {self.anio}')
         self._w('lblSubEncabezado').setText(PAGINAS[indice][2])
         self._safe(self.actualizar_todo)
@@ -535,8 +588,22 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         }.items():
             self._w(name).clicked.connect(lambda checked=False,f=fn:self._safe(f))
         self._w('txtBuscarTrabajador').textChanged.connect(lambda _=None:self._safe(self.cargar_trabajadores))
-        self._w('txtBuscarCurso').textChanged.connect(lambda _=None:self._safe(self.cargar_cursos))
-        self._w('tablaTrabajadores').itemSelectionChanged.connect(lambda:self._safe(self.editar_trabajador_seleccionado))
+        # Búsqueda exacta de clave por año y modo (modificar/cumplidos/cancelados).
+        from PySide6.QtCore import QRegularExpression
+        from PySide6.QtGui import QRegularExpressionValidator
+        entrada_clave = self._w('txtBuscarIdEvento')
+        entrada_clave.setMaxLength(8)
+        entrada_clave.setValidator(QRegularExpressionValidator(
+            QRegularExpression(r'[0-9]{0,8}'), entrada_clave))
+        entrada_clave.returnPressed.connect(lambda: self._safe(self._buscar_evento_por_id))
+        self._w('btnBuscarIdEvento').clicked.connect(
+            lambda checked=False: self._safe(self._buscar_evento_por_id))
+        self._w('btnLimpiarIdEvento').clicked.connect(
+            lambda checked=False: self._safe(self._limpiar_busqueda_id_evento))
+        self._w('txtBuscarCurso').textChanged.connect(
+            lambda _=None: self._safe(self._buscar_eventos_por_texto))
+        self._w('tablaTrabajadores').itemSelectionChanged.connect(
+            lambda: self._safe(lambda: al_seleccionar_trabajador(self)))
         for w in ('fechaCursoInicio','fechaCursoFin'):
             self._w(w).dateChanged.connect(lambda _=None:self._actualizar_resumen_horas())
         for w in ('horaCursoInicio','horaCursoFin'):
@@ -555,22 +622,140 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         self._w('txtUsuarioClave').setEchoMode(QLineEdit.Password)
         self._w('txtUsuarioClave').setMaxLength(255)
 
+        # Ojo dentro del campo contraseña: se mantiene su objectName original.
+        self._accion_ojo_usuario = self._w('txtUsuarioClave').addAction(
+            QIcon(str(BASE_DIR / 'assets' / 'eye.svg')), QLineEdit.ActionPosition.TrailingPosition)
+        self._accion_ojo_usuario.setToolTip('Mostrar contraseña')
+        self._accion_ojo_usuario.triggered.connect(self._alternar_clave_usuario)
+        self._w('txtUsuarioLogin').setMaxLength(5)
+        from PySide6.QtGui import QRegularExpressionValidator
+        from PySide6.QtCore import QRegularExpression
+        self._w('txtUsuarioLogin').setValidator(QRegularExpressionValidator(
+            QRegularExpression(r'[0-9]{0,5}'), self._w('txtUsuarioLogin')))
+
+    def _alternar_clave_usuario(self):
+        entrada = self._w('txtUsuarioClave')
+        mostrar = entrada.echoMode() == QLineEdit.Password
+        entrada.setEchoMode(QLineEdit.Normal if mostrar else QLineEdit.Password)
+        imagen = 'eye-off.svg' if mostrar else 'eye.svg'
+        self._accion_ojo_usuario.setIcon(QIcon(str(BASE_DIR / 'assets' / imagen)))
+        self._accion_ojo_usuario.setToolTip(
+            'Ocultar contraseña' if mostrar else 'Mostrar contraseña')
+
+    def _buscar_eventos_por_texto(self):
+        """Buscar por texto desactiva el filtro exacto para no mezclar ambos."""
+        if self._w('txtBuscarCurso').text().strip() and self._filtro_id_evento is not None:
+            self._filtro_id_evento = None
+            campo = self._w('txtBuscarIdEvento')
+            anterior = campo.blockSignals(True)
+            try:
+                campo.clear()
+            finally:
+                campo.blockSignals(anterior)
+        self.cargar_cursos()
+
+    def _buscar_evento_por_id(self):
+        """Resuelve la clave del evento, NO la PK numérica autoincremental."""
+        clave = self._w('txtBuscarIdEvento').text().strip()
+        if re.fullmatch(r'[0-9]{8}', clave) is None:
+            raise ValueError('Introduce la clave completa del evento: exactamente 8 dígitos.')
+        texto = self._w('txtBuscarCurso')
+        anterior = texto.blockSignals(True)
+        try:
+            texto.clear()
+        finally:
+            texto.blockSignals(anterior)
+        self._filtro_id_evento = clave
+        self.cargar_cursos()
+        tabla = self._w('tablaCursos')
+        if tabla.rowCount() > 0:
+            tabla.selectRow(0)
+        else:
+            QMessageBox.information(self.ui, 'Evento no encontrado',
+                f'No se encontró el evento {clave} en {self.anio} dentro de esta sección. '
+                'Revisa el año y si el evento está cancelado.')
+
+    def _limpiar_busqueda_id_evento(self):
+        """Mostrar todos elimina tanto el filtro exacto como el de texto."""
+        self._filtro_id_evento = None
+        for nombre in ('txtBuscarIdEvento', 'txtBuscarCurso'):
+            entrada = self._w(nombre)
+            anterior = entrada.blockSignals(True)
+            try:
+                entrada.clear()
+            finally:
+                entrada.blockSignals(anterior)
+        self.cargar_cursos()
+
     def _aplicar_permisos(self):
-        rol=self.usuario['rol'];edita=tiene_permiso(rol,'captura');admin=rol=='ADMIN'
-        self._w('btnNavUsuarios').setVisible(admin)
-        for name in ('btnTrabGuardar','btnTrabNuevo','btnTrabDesactivar','btnTrabReactivar',
-                     'btnTrabDetalle','btnCursoGuardar','btnCursoNuevo','btnCursoCancelar',
-                     'btnAbrirRegistroEventos','btnAbrirListadoEventos','btnCrearEventoDesdeListado','btnEditarEventoListado',
-                     'btnInscribir','btnDarBaja','btnRegistrarAscenso','btnCedulaGenerar','btnCedulaVista','btnDetalleTrabajador'):
-            self._w(name).setEnabled(edita)
-        for name in ('txtFicha','txtNombre','txtPuesto','txtDepartamento','txtClaveEvento',
-                     'txtCursoNombre','txtCursoLugar','txtCursoEnlaceVirtual','txtCursoInstructor','txtDuracionHoras',
-                     'cmbCursoTipo','cmbCursoModalidad','cmbClasificacionEvento',
-                     'fechaCursoInicio','fechaCursoFin','horaCursoInicio','horaCursoFin'):
-            self._w(name).setReadOnly(True) if hasattr(self._w(name),'setReadOnly') and not edita else None
-            if not edita:self._w(name).setEnabled(False)
-        if not admin and self._w('tabsPrincipal').currentIndex()==6:
-            self._w('tabsPrincipal').setCurrentIndex(0)
+        """Muestra solo lo autorizado y bloquea además la navegación.
+
+        No cambia el diseño aprobado, ni las imágenes, ni los archivos .ui.
+        Las operaciones de escritura siguen protegidas por _requiere().
+        """
+        rol = self.usuario['rol']
+        puede_editar = tiene_permiso(rol, 'captura')
+        paginas = self._w('tabsPrincipal')
+
+        # Restricción por módulo; no basta con ocultar los botones de acceso.
+        for indice, (nombre, _, _) in enumerate(PAGINAS):
+            permitido = puede_abrir_modulo(rol, nombre)
+            self._w('btnNav' + nombre).setVisible(permitido)
+            self._w('btnNav' + nombre).setEnabled(permitido)
+            paginas.setTabEnabled(indice, permitido)
+            paginas.setTabVisible(indice, permitido)
+
+        # Defensa adicional en los módulos completamente restringidos.
+        for nombre in ('btnUsuarioGuardar', 'btnUsuarioActivar',
+                       'btnUsuarioDesactivar', 'btnRespaldo'):
+            self._w(nombre).setEnabled(rol == 'ADMIN')
+        for nombre in ('btnReporteFiltrar', 'btnReporteLimpiar', 'btnReportePdf'):
+            self._w(nombre).setEnabled(tiene_permiso(rol, 'reporte'))
+
+        # Perfil CONSULTA: SOLO listas y herramientas de búsqueda.
+        # Se ocultan los formularios de alta y todas las acciones que escriben.
+        if not puede_editar:
+            for nombre in ('grupoTrabajador', 'grupoInscripcion'):
+                self._w(nombre).hide()
+
+        acciones_escritura = (
+            'btnTrabGuardar', 'btnTrabNuevo', 'btnTrabDesactivar',
+            'btnTrabReactivar', 'btnTrabDetalle',
+            'btnAbrirRegistroEventos', 'btnAbrirListadoEventos',
+            'btnCrearEventoDesdeListado', 'btnEditarEventoListado',
+            'btnCursoGuardar', 'btnCursoNuevo', 'btnCursoCancelar',
+            'btnEventoAnterior', 'btnEventoSiguiente',
+            'btnInscribir', 'btnDarBaja', 'btnRegistrarAscenso',
+            'btnCedulaGenerar', 'btnCedulaVista', 'btnDetalleTrabajador',
+        )
+        for nombre in acciones_escritura:
+            boton = self._w(nombre)
+            boton.setEnabled(puede_editar)
+            if not puede_editar:
+                boton.hide()
+
+        # Eventos del consultor: solo consultas de vigentes y cancelados.
+        # Conserva el buscador exacto por clave, la búsqueda libre y las tablas.
+        if rol == 'CONSULTA':
+            self._w('btnEventosCumplidos').setText('CONSULTAR EVENTOS')
+            self._w('btnEventosCumplidos').setToolTip(
+                'Consultar eventos programados, en curso y finalizados')
+            self._modo_lista_eventos = 'cumplidos'
+
+        # Doble barrera: si un widget se mostrara por error, sus entradas de
+        # edición no quedan habilitadas para CONSULTA.
+        if not puede_editar:
+            for nombre in ('txtFicha','txtNombre','txtPuesto','txtDepartamento',
+                           'txtClaveEvento','txtCursoNombre','txtCursoLugar',
+                           'txtCursoEnlaceVirtual','txtCursoInstructor','txtDuracionHoras',
+                           'cmbCursoTipo','cmbCursoModalidad','cmbClasificacionEvento',
+                           'fechaCursoInicio','fechaCursoFin','horaCursoInicio','horaCursoFin'):
+                self._w(nombre).setEnabled(False)
+
+        # Nunca dejar abierta una página no autorizada (incluido cambio de rol).
+        actual = paginas.currentIndex()
+        if actual < 0 or not puede_abrir_modulo(rol, PAGINAS[actual][0]):
+            paginas.setCurrentIndex(0)
 
     def _actualizar_fecha_actual(self):
         # Fecha local de Windows; ambas etiquetas muestran siempre el mismo día.
@@ -608,7 +793,8 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         self.cargar_trabajadores();self.cargar_tipos_curso();self.cargar_cursos()
         self.cargar_inscripciones();self.cargar_opciones_inscripcion()
         self.cargar_resumen();self.cargar_proximos_cursos();self.cargar_opciones_cedula()
-        if hasattr(self,'datos_reporte'):self.generar_reporte()
+        if tiene_permiso(self.usuario['rol'], 'reporte') and hasattr(self,'datos_reporte'):
+            self.generar_reporte()
         if self.usuario['rol']=='ADMIN':self.cargar_usuarios()
 
     def cargar_resumen(self):
@@ -684,6 +870,8 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         if modo == 'modificar' and not self._requiere('captura'):
             return
         self._modo_lista_eventos = modo
+        self._filtro_id_evento = None
+        self._w('txtBuscarIdEvento').clear()
         rotulos = {
             'modificar': ('Modificar evento', 'Selecciona un evento vigente para editarlo o cancelarlo.'),
             'cumplidos': ('Eventos cumplidos',
@@ -692,6 +880,8 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
                            'Historial de eventos cancelados; los registros no se eliminan.'),
         }
         titulo, explicacion = rotulos[modo]
+        if modo == 'cumplidos' and self.usuario['rol'] == 'CONSULTA':
+            titulo = 'Consultar eventos'
         self._w('lblCabeceraListadoEventos').setText(titulo)
         self._w('tituloListadoCursos').setText(explicacion)
         self._w('txtBuscarCurso').clear()
@@ -719,6 +909,8 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
     def _mostrar_flujo_eventos(self,vista):
         pag={'inicio':0,'listado':1,'registro':2}
         if vista not in pag:raise ValueError('Vista de Eventos desconocida.')
+        if vista == 'registro' and not tiene_permiso(self.usuario['rol'], 'captura'):
+            raise PermissionError('El perfil Consulta no puede registrar ni modificar eventos.')
         self._w('stackedEventos').setCurrentIndex(pag[vista])
         self._flujo_eventos_activo=(vista=='registro')
         if vista=='listado':self._safe(self.cargar_cursos)
@@ -820,7 +1012,7 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
             texto=escape(str(valor if valor is not None else '—'))
             filas.append(f'<tr><th style="text-align:left;padding:10px;background:#eef5ef">{titulo}</th>'
                          f'<td style="padding:10px">{texto}</td></tr>')
-        contenido='<html><body style="font-family:Arial;font-size:13px;color:#183c35">'
+        contenido='<html><body style="font-family:Rockwell;font-size:13px;color:#183c35">'
         contenido+='<table cellspacing="0" cellpadding="0" width="100%" border="0">'
         contenido+=''.join(filas)+'</table></body></html>'
         self._w('txtVistaPreviaEvento').setHtml(contenido)

@@ -6,10 +6,12 @@ import sys
 
 from PySide6.QtCore import QObject, QEvent, QEventLoop, QTimer, Qt
 from PySide6.QtWidgets import QApplication
+from PySide6.QtGui import QFont
 
 from logica.login import DialogoLogin
 from logica.sistema import SistemaCapacitacion
 from logica.identidad_visual import icono_aplicacion
+from logica.iconos_botones import instalar_iconos_botones
 
 
 class ObservadorDeCierre(QObject):
@@ -37,6 +39,9 @@ class ObservadorDeCierre(QObject):
 
 def main():
     app = QApplication(sys.argv)
+    instalar_iconos_botones(app)
+    # Tipografía general de widgets y diálogos creados dinámicamente.
+    app.setFont(QFont("Rockwell", 10))
     app.setApplicationName('Sistema de Capacitación Cangrejera')
     app.setWindowIcon(icono_aplicacion())
     # Volver al login no debe cerrar QApplication al ocultar la ventana.

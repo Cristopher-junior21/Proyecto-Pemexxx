@@ -2,6 +2,12 @@
 <ui version="4.0">
   <class>DialogoDetalle</class>
   <widget class="QDialog" name="DialogoDetalle">
+   <property name="font">
+    <font>
+     <family>Rockwell</family>
+     <pointsize>10</pointsize>
+    </font>
+   </property>
     <property name="windowTitle">
       <string>Datos complementarios de trabajador</string>
     </property>

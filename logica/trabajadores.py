@@ -55,6 +55,15 @@ class TrabajadoresMixin:
         if not all(datos):
             QMessageBox.information(self.ui, "Datos incompletos", "Completa la ficha, nombre, puesto y departamento.")
             return
+        # La ficha debe ser unica, sin importar que el trabajador este inactivo.
+        # Se permite conservar la misma ficha al editar el propio registro.
+        ficha=datos[0]
+        repetida=db.fetchall('''SELECT id FROM trabajadores
+            WHERE numero_ficha=%s AND id<>%s LIMIT 1''',
+            (ficha, self.trabajador_id or 0))
+        if repetida:
+            raise ValueError(
+                f'La ficha {ficha} ya esta registrada. Selecciona otra ficha.')
         if self.trabajador_id is None:
             db.execute("""INSERT INTO trabajadores (numero_ficha, nombre_completo, puesto, departamento)
                           VALUES (%s, %s, %s, %s)""", datos)

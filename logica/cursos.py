@@ -188,6 +188,14 @@ class CursosMixin:
     def guardar_curso(self):
         if not self._requiere('captura'):return
         clave=validar_clave_evento(self._w('txtClaveEvento').text().strip())
+        # La clave visible es unica para TODO el historial, incluso si se cancelo.
+        # Al editar el mismo registro, se excluye su propio id de esta consulta.
+        repetida=db.fetchall('''SELECT id FROM cursos
+            WHERE clave_evento=%s AND id<>%s LIMIT 1''',
+            (clave, self.curso_id or 0))
+        if repetida:
+            raise ValueError(
+                f'La clave {clave} ya pertenece a otro evento. Introduce una clave distinta.')
         nombre=self._w('txtCursoNombre').text().strip()
         tipo=self._w('cmbCursoTipo').currentData()
         mod=self._w('cmbCursoModalidad').currentData()

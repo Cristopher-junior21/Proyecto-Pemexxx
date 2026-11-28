@@ -2,6 +2,12 @@
 <ui version="4.0">
  <class>DialogoRecuperacion</class>
  <widget class="QDialog" name="DialogoRecuperacion">
+  <property name="font">
+   <font>
+    <family>Rockwell</family>
+    <pointsize>10</pointsize>
+   </font>
+  </property>
   <property name="geometry"><rect><x>0</x><y>0</y><width>550</width><height>640</height></rect></property>
   <property name="minimumSize"><size><width>510</width><height>600</height></size></property>
   <property name="windowTitle"><string>Recuperar contraseña | Cangrejera</string></property>
