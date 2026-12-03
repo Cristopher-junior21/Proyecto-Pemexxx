@@ -45,7 +45,8 @@ def registrar_codigo(usuario_id: int, conexion_privilegiada=None) -> str:
                 (usuario_id, codigo_hash, expira_en)
                 VALUES (%s, %s, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 30 MINUTE))''',
                 (usuario_id, hash_codigo))
-            conn.commit()
+            if conexion_privilegiada is None:
+                conn.commit()
         except Exception:
             conn.rollback()
             raise
@@ -62,6 +63,9 @@ def restablecer_con_codigo(usuario: str, codigo: str, nueva_contrasena: str) -> 
     """
     if not usuario.strip() or not codigo or len(nueva_contrasena) < MIN_CONTRASENA:
         return False
+    usuario = usuario.strip()
+    if len(usuario) == 5 and usuario.isascii() and usuario.isdigit():
+        usuario = 'F-' + usuario
     token = normalizar_codigo(codigo)
     if len(token) != 32 or any(c not in '0123456789abcdef' for c in token):
         return False
@@ -75,7 +79,7 @@ def restablecer_con_codigo(usuario: str, codigo: str, nueva_contrasena: str) -> 
                   AND r.usado_en IS NULL AND r.expira_en > UTC_TIMESTAMP()
                   AND r.intentos < %s
                 ORDER BY r.id DESC LIMIT 1 FOR UPDATE''',
-                (usuario.strip(), MAX_INTENTOS))
+                (usuario, MAX_INTENTOS))
             fila = cursor.fetchone()
             if not fila:
                 return False
@@ -93,6 +97,9 @@ def restablecer_con_codigo(usuario: str, codigo: str, nueva_contrasena: str) -> 
                            (nuevo_hash, fila['usuario_id']))
             cursor.execute('''UPDATE recuperaciones_contrasena
                 SET usado_en=UTC_TIMESTAMP() WHERE id=%s''', (fila['id'],))
+            # La nueva solicitud queda resuelta al utilizar el código.
+            cursor.execute('''UPDATE solicitudes_recuperacion SET estado='COMPLETADA'
+                WHERE usuario_id=%s AND estado='APROBADA' ''', (fila['usuario_id'],))
             conn.commit()
             return True
         except Exception:

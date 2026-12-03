@@ -50,6 +50,11 @@ class TrabajadoresMixin:
 
     def guardar_trabajador(self):
         if not self._requiere("captura"): return
+        if (getattr(self, '_modo_vista_trabajador', None) == 'modificar'
+                and self.trabajador_id is None):
+            QMessageBox.information(self.ui, 'Selecciona un trabajador',
+                                    'Busca y selecciona un trabajador existente antes de guardar cambios.')
+            return
         datos = tuple(self._w(c).text().strip() for c in
                       ("txtFicha", "txtNombre", "txtPuesto", "txtDepartamento"))
         if not all(datos):
@@ -70,19 +75,31 @@ class TrabajadoresMixin:
         else:
             db.execute("""UPDATE trabajadores SET numero_ficha=%s, nombre_completo=%s, puesto=%s,
                           departamento=%s WHERE id=%s""", datos + (self.trabajador_id,))
-        self.nuevo_trabajador(preguntar=False)
+        modo = getattr(self, '_modo_vista_trabajador', None)
         self.actualizar_todo()
+        if modo == 'modificar':
+            # Mantener el perfil encontrado tras guardar (incluido cambio de ficha).
+            self._w('txtBuscarTrabajador').setText(ficha)
+            from logica.navegacion_trabajadores import _buscar_directo_modificar
+            _buscar_directo_modificar(self)
+        else:
+            self.nuevo_trabajador(preguntar=False)
         QMessageBox.information(self.ui, "Guardado", "Trabajador guardado correctamente.")
 
     def cambiar_estado_trabajador(self, activo):
         if not self._requiere("captura"): return
-        trab_id = self._seleccionado("tablaTrabajadores")
+        modo = getattr(self, '_modo_vista_trabajador', None)
+        # Modificar ya no muestra la tabla: usar el registro buscado por ficha.
+        trab_id = self.trabajador_id if modo == 'modificar' else self._seleccionado('tablaTrabajadores')
         if trab_id is None:
-            QMessageBox.information(self.ui, "Selecciona un trabajador", "Primero selecciona una fila de la tabla.")
+            QMessageBox.information(self.ui, "Busca un trabajador", "Primero busca al trabajador por su ficha o nombre.")
             return
         accion = "reactivar" if activo else "desactivar"
         if QMessageBox.question(self.ui, "Confirmar", f"¿Deseas {accion} este trabajador?") != QMessageBox.Yes:
             return
         db.execute("UPDATE trabajadores SET activo=%s WHERE id=%s", (activo, trab_id))
         self.actualizar_todo()
+        if modo == 'modificar':
+            from logica.navegacion_trabajadores import _buscar_directo_modificar
+            _buscar_directo_modificar(self)
 

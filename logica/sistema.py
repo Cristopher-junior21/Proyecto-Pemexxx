@@ -25,6 +25,8 @@ from logica.reportes import ReportesMixin
 from logica.usuarios import UsuariosMixin
 from logica.tablas_ui import instalar_ajustador, reajustar_tabla, CONFIGURACION
 from logica.importacion_ui import ImportacionExcelMixin
+from logica.actualizaciones_ui import instalar_botones_actualizar
+from logica.solicitudes_ui import instalar_bandeja_en_usuarios, actualizar_aviso_solicitudes
 from logica.navegacion_trabajadores import configurar_vistas_trabajadores, mostrar_vista_trabajadores, al_seleccionar_trabajador
 
 BASE_DIR=Path(__file__).resolve().parent.parent
@@ -140,6 +142,8 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         self._aplicar_sombras_panel()
         self._aplicar_permisos()
         configurar_vistas_trabajadores(self)
+        instalar_botones_actualizar(self)
+        instalar_bandeja_en_usuarios(self)
         from logica.iconos_botones import aplicar_iconos_a_ventana
         aplicar_iconos_a_ventana(self.ui)
         if self.usuario['rol']=='ADMIN':self.cargar_roles()
@@ -785,6 +789,9 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         if self._w('tabsPrincipal').currentIndex() == 0:
             self.cargar_resumen()
             self.cargar_proximos_cursos()
+        # El ADMIN ve un contador de solicitudes nuevas, sin reiniciar la ventana.
+        if self.usuario['rol'] == 'ADMIN':
+            actualizar_aviso_solicitudes(self)
 
     def actualizar_todo(self):
         db.test_connection()
@@ -795,7 +802,9 @@ class SistemaCapacitacion(TrabajadoresMixin,CursosMixin,InscripcionesMixin,
         self.cargar_resumen();self.cargar_proximos_cursos();self.cargar_opciones_cedula()
         if tiene_permiso(self.usuario['rol'], 'reporte') and hasattr(self,'datos_reporte'):
             self.generar_reporte()
-        if self.usuario['rol']=='ADMIN':self.cargar_usuarios()
+        if self.usuario['rol']=='ADMIN':
+            self.cargar_usuarios()
+            actualizar_aviso_solicitudes(self)
 
     def cargar_resumen(self):
         # Indicadores del año seleccionado, sin incluir eventos cancelados.

@@ -5,6 +5,7 @@ from PySide6.QtCore import QFile
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import QDialog, QLineEdit, QPushButton, QLabel, QMessageBox
 from logica.recuperacion import restablecer_con_codigo, MIN_CONTRASENA
+from logica.solicitudes_recuperacion import solicitar
 from logica.identidad_visual import aplicar_marca
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,6 +32,22 @@ class DialogoRecuperacion:
         self.confirmacion.setEchoMode(QLineEdit.Password)
         self.aviso = self.dialogo.findChild(QLabel, 'lblEstadoRecuperacion')
         self.nombre.setText(nombre_usuario)
+        self.nombre.setPlaceholderText('Ficha de 5 dígitos o nombre de usuario')
+        self.dialogo.findChild(QLabel, 'lblInstrucciones').setText(
+            'Primero solicita el código al administrador. Revisa con él tu solicitud. '
+            'Cuando recibas el código, introduce una nueva contraseña (mínimo 12 caracteres).')
+        solicitar_boton = QPushButton('Solicitar código al administrador', self.dialogo)
+        solicitar_boton.setObjectName('btnSolicitarRecuperacion')
+        solicitar_boton.setMinimumHeight(42)
+        solicitar_boton.setStyleSheet("""QPushButton {
+            background-color: #DCECE2; color: #0E4A45;
+            border: 1px solid #91BCA3; border-radius: 8px;
+            font-family: Rockwell; font-weight: bold;
+        } QPushButton:hover { background-color: #C8E4D3; }""")
+        layout = self.dialogo.layout()
+        layout.insertWidget(layout.indexOf(self.nombre) + 1, solicitar_boton)
+        solicitar_boton.clicked.connect(self.solicitar_codigo)
+        self._btn_solicitar = solicitar_boton
         self.dialogo.findChild(QPushButton, 'btnRestablecer').clicked.connect(self.restablecer)
         self.dialogo.findChild(QPushButton, 'btnCancelar').clicked.connect(self.dialogo.reject)
         self.dialogo.findChild(QPushButton, 'btnRestablecer').setDefault(True)
@@ -40,6 +57,27 @@ class DialogoRecuperacion:
         if control is None:
             raise RuntimeError(f'Falta {nombre} en recuperar_contrasena.ui')
         return control
+
+    def solicitar_codigo(self):
+        self.aviso.clear()
+        cuenta = self.nombre.text().strip()
+        if not cuenta:
+            self.aviso.setText('Introduce tu ficha o usuario para enviar la solicitud.')
+            return
+        try:
+            solicitar(cuenta)
+        except mysql.connector.Error as exc:
+            self.aviso.setText(
+                'No fue posible registrar la solicitud. Verifica que se haya preparado '
+                f'la base de datos (MySQL {exc.errno}).')
+            return
+        except ValueError as exc:
+            self.aviso.setText(str(exc))
+            return
+        self.aviso.setText(
+            'Solicitud enviada. Si tu cuenta está activa, aparecerá en '
+            'Usuarios → Solicitudes de recuperación. Consulta con el administrador '
+            'para recibir tu código temporal.')
 
     def restablecer(self):
         self.aviso.clear()

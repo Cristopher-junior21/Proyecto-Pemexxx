@@ -34,6 +34,9 @@ class FakeCursor:
                 if r['id'] == params[0]: r['attempts'] += 1
         elif normalized.startswith('update usuarios set password_hash'):
             self.store['users'][params[1]] = params[0]
+        elif normalized.startswith('update solicitudes_recuperacion set estado='):
+            # Nuevas versiones cierran solicitudes internas al cambiar la clave.
+            pass
         elif normalized.startswith('update recuperaciones_contrasena set usado_en=utc_timestamp() where id'):
             for r in self.store['codes']:
                 if r['id']==params[0]: r['used']=True
